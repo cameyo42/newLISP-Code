@@ -5785,5 +5785,141 @@ Trovare tutte le coppie di numeri N,M che hanno le seguenti proprietà:
 (time (findNM))
 ;-> 21736.829
 
+
+----------------
+Problemi storici
+----------------
+
+Problema 1
+----------
+Due fratelli avevano insieme 40 soldi e se li divisero.
+Il primo con 20 soldi compera delle uova ad 1 soldo l'uno e le vende a 2 soldi.
+Il secondo compra delle uova a 2 soldi l'uno e li rivende a 1 soldo.
+Poi rimettono insieme i loro soldi. Hanno guadagnato?
+Risposta: Guadagnarono 10 soldi.
+"General Trattato di numeri et misure" di Tartaglia (nato a Brescia nel 1506, morto a Venezia nel 1557).
+
+Problema 2
+----------
+Due viaggiatori, uno dei quali ha 5 pani e l'altro 7 pani, ne incontrano un terzo affamato, che li invita a dividere
+se con lui la loro provvista.
+I tre viaggiatori mangiano assieme ed il terzo sopraggiunto, accomiatandosi dalla compagnia, lascia come retribuzione di quanto è stato a lui ceduto, 12 monete.
+Come dovranno essere divise le monete fra i due compagni?
+Risposta: Le monete si dovranno ripartire in parti proporzionali ai numeri 1 e 3.
+"Liber Abaci" di Leonardo Pisano (Fibonacci), filio Bonacii.
+
+Problema 3
+----------
+Le tre Grazie, che portano ognuna lo stesso numero di pomi, incontrano le nove Muse, e con loro dividono i pomi, sicché tutte hanno lo stesso numero di pomi.
+Quanti erano i pomi?
+Risposta: 12 o un suo multiplo.
+Dall' "Antologia greca", Metrodoro di Bisanzio (VI secolo d.C.)
+
+Problema 4
+----------
+Le nove Muse, che portano ognuna lo stesso numero di corone, incontrano le tre Grazie, e con loro dividono le corone, sicché tutte hanno lo stesso numero di corone.
+Quante erano le corone?
+Risposta: Un multiplo di 9 e di 12, cioè di 36.
+Dall' "Antologia greca", Metrodoro di Bisanzio (VI secolo d.C.)
+
+Problema 5
+----------
+Una contadina porta delle uova al mercato.
+Sa che contandole a 2 a 2 ne avanzava 1, contandole a 3 a 3 ne avanzava 1, a 4 a 4 ne avanzava 1, a 5 a 5 ne avanzava 1,
+a 6 a 6 ne avanzava 1 e contandole a 7 a 7 aveva un numero esatto.
+Quante uova?
+Risposta: 301, ovvero 301 più un multiplo di 420. Cosi
+"Liber Abaci" di Leonardo Pisano (Fibonacci), filio Bonacii.
+
+Problema 6
+----------
+Due persone hanno una botte con 8 litri di vino e due botti vuote capaci di 5 e 3 litri.
+Vogliono dividere gli 8 litri in parti eguali.
+Risposta:
+Nelle tre botti, capaci di litri: 8 5 3
+Sonvi all'inizio litri di vino    8 O O
+Verso il 1° nel 3°:      ho litri 5 O 3
+Verso il 3° nel 2°:               5 3 O
+Verso il 1° nel 3°:               2 3 3
+Verso il 3° nel 2°:               2 5 1
+Verso il 2° nel lO:               7 O 1
+Verso il 3° nel 2°:               7 1 O
+Verso il 1° nel 3°:               4 1 3
+Verso il 3° nel 2°:               4 4 O
+"General Trattato di numeri et misure" di TARTAGLIA.
+
+Problema 7
+----------
+Un topo generò 7 topi, ognuno di questi altri 7 topi, ognuno di questi altri 7, e ognuno di questi altri 7.
+Quanti topi in tutto?
+Risposta: 1 + 7 + 72 + 73 + 74 = 2801.
+Papiro egiziano di AHMES (4000 anni fa).
+
+Problema 8
+----------
+Pensa un numero, moltiplica per 2, aggiungi 5, moltiplica per 5, aggiungi 1O, e moltiplica per 1O, e dimmi il risultato.
+Se da questo sottraggo 350, e divido per 100, ho il numero pensato.
+Se esso è n:
+  (((n * 2 + 5) * 5 + 1O) * 1O - 350 ) / 100 = n.
+LEONARDO, "de divinationibus".
+
+Problema 9
+----------
+In un cortile sonvi galline e conigli, in tutto 40 teste e 100 gambe.
+Quante galline e quanti conigli?
+Leonardo risolve problemi simili colla regola araba della doppia falsa posizione: "Elchataim quidem arabice, latine
+duarum falsarum positionum regula interpretatur, per quam fere omnium quaestionum solutio invenitur".
+Poniamo 0 conigli, le galline sono 40, le gambe 80, mancano 20 per arrivare a 100.
+Aumento di 1 il numero dei conigli: il numero delle galline diminuisce di 1, e le gambe aumentano di 4 - 2 = 2.
+Divido 20 per 2, ottengo 10, dunque 10 sono i conigli, e 30 le galline.
+
+
+Problema 10
+-----------
+Avendosi 15 pedine (o carte) bianche, e 15 nere, disporle in circolo, in modo tale che contandole da un punto determinato, e levando ogni nona pedina, si tolgano tutte le pedine nere.
+Tartaglia da la soluzione indicata colla frase:
+  Populemn virgam mater regina tenebat.
+Le vocali a, e, i, o, u valgono 1,2,3,4,5 e le consonanti non contano.
+Quella frase indica la successione dei numeri 4, 5, 2, 1, 3, 1, 1, 2, 2, 3, 1, 2, 2, 1.
+Disponendo 4 bianche, 5 nere, 2 bianche, ecc., si avrà la soluzione richiesta.
+"General Trattato di numeri et misure" di Tartaglia
+
+
+------------------------
+Stesso numero di capelli
+------------------------
+
+È vero che a Tokio vi sono sempre due o più persone che hanno esattamente lo stesso numero di capelli?
+
+Si stima che la superficie del capo umano portante capelli è di 775 cmq e che ogni cmq contiene al massimo 165 capelli.
+Quindi il massimo numero di capelli che può avere una persona è 775 x 165 = 123875.
+Per il principio della piccionaia (un posto, un piccione), possiamo affermare che ogni città che ha più di 150000 abitanti (per eccesso rispetto a 123875), esistono almeno due persone con lo stesso numero di capelli.
+
+
+--------------
+Numeri sferici
+--------------
+
+I numeri sferici sono quelli i cui quadrati trerminano con le stesse cifre.
+Questi numeri vengono chiamati anche automorfici o curiosi.
+
+Esempi:
+  5 -> 5^2 = 25
+  6 -> 6^2 = 36
+
+Sequenza OEIS A003226:
+Automorphic numbers: m^2 ends with m.
+  0, 1, 5, 6, 25, 76, 376, 625, 9376, 90625, 109376, 890625, 2890625, 7109376,
+  12890625, 87109376, 212890625, 787109376, 1787109376, 8212890625,
+  18212890625, 81787109376, 918212890625, 9918212890625, 40081787109376,
+  59918212890625, 259918212890625, 740081787109376, ...
+
+(define (sferico? num)
+  (ends-with (string (* num num)) (string num)))
+
+(time (println (filter sferico? (sequence 1 1e6))))
+;-> (1 5 6 25 76 376 625 9376 90625 109376 890625)
+;-> 1040.196
+
 ============================================================================
 

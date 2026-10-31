@@ -3829,6 +3829,9 @@ NOTE LIBERE 40
   Moneta spessa
   Bersaglio colpito
   Divisioni intere di numeri con tutte le cifre
+  Problemi storici
+  Stesso numero di capelli
+  Numeri sferici
 
 PROBLEMI SUI DADI
 =================

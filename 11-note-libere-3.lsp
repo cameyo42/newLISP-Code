@@ -4270,7 +4270,8 @@ Per esempio:
 Numeri trimorfici
 -----------------
 
-Un numero è chiamato numero trimorfico se e solo se il suo cubo termina con le stesse cifre del numero stesso. In altre parole, è trimorfico se il numero appare alla fine del suo cubo.
+Un numero è chiamato numero trimorfico se e solo se il suo cubo termina con le stesse cifre del numero stesso.
+In altre parole, è trimorfico se il numero appare alla fine del suo cubo.
 
 Esempi di numeri trimorfici:
 
