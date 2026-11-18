@@ -3832,6 +3832,7 @@ NOTE LIBERE 40
   Problemi storici
   Stesso numero di capelli
   Numeri sferici
+  Divisione delle risorse
 
 PROBLEMI SUI DADI
 =================

@@ -5873,7 +5873,6 @@ Poniamo 0 conigli, le galline sono 40, le gambe 80, mancano 20 per arrivare a 10
 Aumento di 1 il numero dei conigli: il numero delle galline diminuisce di 1, e le gambe aumentano di 4 - 2 = 2.
 Divido 20 per 2, ottengo 10, dunque 10 sono i conigli, e 30 le galline.
 
-
 Problema 10
 -----------
 Avendosi 15 pedine (o carte) bianche, e 15 nere, disporle in circolo, in modo tale che contandole da un punto determinato, e levando ogni nona pedina, si tolgano tutte le pedine nere.
@@ -5920,6 +5919,120 @@ Automorphic numbers: m^2 ends with m.
 (time (println (filter sferico? (sequence 1 1e6))))
 ;-> (1 5 6 25 76 376 625 9376 90625 109376 890625)
 ;-> 1040.196
+
+
+-----------------------
+Divisione delle risorse
+-----------------------
+
+Nel libro L'uomo che sapeva contare (edito in Italia da Salani), il problema si trova nel Capitolo 4, intitolato "Pane e pensiero".
+I protagonisti sono il narratore (il bagdadì Hank Tade-Maià, che ha 3 pani), il protagonista Beremiz Samir ("l'Uomo che Contava", che ha 5 pani) e lo sceicco Salem Nasair, un ricco mercante soccorso nel deserto dopo essere stato derubato dai predoni.
+
+1. L'incontro nel deserto e l'accordo
+Dopo essere stato derubato nel deserto, lo sceicco Salem Nasair chiede del cibo ai due viandanti, i quali condividono con lui le proprie provviste (3 pagnotte il narratore, 5 Beremiz Samir) in cambio di 8 monete d'oro da riscuotere a Baghdad.
+
+2. L'arrivo a Baghdad e la contestazione
+Arrivati a destinazione, lo sceicco decide di pagare i pani suddividendo le monete in base al numero di pagnotte possedute in origine (5 monete a Beremiz e 3 al narratore).
+Beremiz, tuttavia, solleva un'obiezione sostenendo che la divisione non sia matematicamente corretta e che a lui spettino 7 monete e al compagno soltanto 1.
+
+3. La spiegazione di Beremiz Samir
+Beremiz dimostra il suo ragionamento al Visir spiegando che le 8 pagnotte totali (divise in tre parti ciascuna) corrispondono a 24 porzioni complessive.
+Poiché ognuno dei tre uomini ha consumato 8 porzioni, il suo contributo netto allo sceicco è stato di 7 parti (su 15), mentre quello del compagno è stato di 1 parte (su 9).
+
+4. Il finale morale della storia
+Riconosciuta la validità del calcolo 7 a 1, Beremiz stupisce tutti dividendo equamente le 8 monete in parti uguali (4 a testa), dimostrando che la saggezza va oltre la matematica e si fonda sull'amicizia e sulla fratellanza.
+
+Vediamo la versione generalizzata del problema.
+
+Ci sono N persone che hanno un certo numero di risorse (r1 r2 ... rN).
+Arriva una nuova persona con cui bisogna dividere tutte le risorse.
+Per ogni persona abbiamo un numero di risorse pari a:
+
+ (r1 + r2 + ... + rN)/(N + 1)
+
+La persona nuova paga le N persone con X euro.
+Come vanno divisi gli X euro tra le N persone?
+
+La divisione più equa consiste nel distribuire gli X euro in proporzione alle risorse che ciascuna delle N persone possedeva inizialmente.
+
+Indichiamo con:
+
+  R = r1 + r2 + ... + rN
+
+Ogni persona deve cedere:
+
+  R/(N+1)
+
+Quindi la persona i cede una quota delle proprie risorse pari a:
+
+  r(i) - R/(N + 1)
+
+Se vogliamo che il pagamento sia proporzionale al valore effettivamente ceduto, la somma spettante alla persona i è:
+
+              r(i) - (R/(N+1))         r(i)*(N+1) - R
+  X(i) = X * ------------------ = X * ----------------
+                 (R/(N+1))                   R
+
+Questa formula distribuisce esattamente X solo se la somma delle quote cedute è uguale alla quantità di risorse che riceve la nuova persona, cioè R/(N+1).
+In questo modo:
+- Chi possedeva più risorse riceve più soldi.
+- Chi possedeva meno risorse riceve meno soldi.
+- La somma di tutti i pagamenti è esattamente X.
+Questa soluzione presuppone che le risorse siano divisibili e che il pagamento sia proporzionale al valore ceduto da ciascuno.
+
+Cosa accade se per qualche 'i' risulta: r(i) < (R/(N + 1))?
+In questo caso la persona i possiede inizialmente meno risorse di quelle che dovrebbe avere dopo la divisione.
+Infatti, se: r(i) < R/(N+1), allora: r(i) - R/(N+1) < 0
+La formula precedente attribuirebbe quindi un pagamento negativo, che non ha senso se la nuova persona deve pagare le altre persone.
+Una soluzione è distribuire gli X euro soltanto tra le persone che effettivamente cedono risorse.
+
+Definiamo:
+
+  C = (i:r(i) > R/(N+1))
+
+Per ogni persona appartenente a C, calcoliamo la quantità di risorse cedute:
+
+  d(i) = r(i) - R/(N+1)
+
+La quantità totale di risorse cedute da queste persone è:
+
+  D = Sum[i in C](r(i) - R/(N+1))
+
+La distribuzione degli X euro diventa:
+
+              r(i) - R/(N+1)
+  X(i) = X * ----------------
+                    D
+
+Per le persone che hanno r(i) <= R/(N+1) assegniamo invece X(i) = 0.
+
+Questa soluzione garantisce che:
+- Nessuno riceva un pagamento negativo.
+- Chi cede più risorse riceva più denaro.
+- La somma dei pagamenti sia esattamente X.
+Questa è una regola di ripartizione economica, non necessariamente l'unica soluzione equa.
+Presuppone che chi non cede risorse non debba ricevere compensi.
+
+(define (distribuisci lst x)
+  (letn ((n (length lst))
+         (r (apply add lst))
+         (t (div r (add n 1)))
+         ; evita di sommare quantità negative
+         (d (apply add (map (fn (v) (max 0 (sub v t))) lst))))
+    ;(println n { } r { } t { } d { })
+    (if (= d 0)
+        (dup 0 n)
+        ; else
+        (map (fn (v) (if (> v t)
+                         (mul x (div (sub v t) d))
+                         0)) lst))))
+
+(distribuisci '(10 20 30) 600)
+;-> (0 150 450)
+
+Problema originale:
+(distribuisci '(3 5) 8)
+;-> (1 7)
 
 ============================================================================
 
