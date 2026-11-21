@@ -3833,6 +3833,8 @@ NOTE LIBERE 40
   Stesso numero di capelli
   Numeri sferici
   Divisione delle risorse
+  Pecora al palo
+  21 botti di vino
 
 PROBLEMI SUI DADI
 =================

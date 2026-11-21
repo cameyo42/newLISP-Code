@@ -6034,5 +6034,144 @@ Problema originale:
 (distribuisci '(3 5) 8)
 ;-> (1 7)
 
+
+--------------
+Pecora al palo
+--------------
+
+Leghiamo una pecora ad un palo con una corda di lunghezza tale che può nutrirsi per un giorno.
+Quale lunghezza dovrà avere la corda nei 10 giorni successivi se vogliamo che la pecora mangi la stessa quantità d'erba ogni giorno?
+Poniamo la lunghezza iniziale uguale a R.
+
+Il primo giorno la pecora mangia una superfice d'erba pari a pi*R^2.
+
+Il secondo giorno deve risultare:
+  pi*R^2 = (pi*R2^2 - pi*R^2)
+  2*pi*R^2 = pi*R2^2
+  2*R^2 = R2^2
+  R2 = sqrt(2*R^2) = R*sqrt(2)
+
+Il terzo giorno deve risultare:
+  pi*R^2 = (pi*R3^2 - pi*R2^2)
+  pi*R^2 = (pi*R3^2 - pi*(R*sqrt(2))^2)
+  pi*R^2 = (pi*R3^2 - pi*2*R^2)
+  3*pi*R^2 = pi*R3^2
+  R3 = sqrt(3*R^2) = R*sqrt(3)
+
+Analogamente il quarto giorno deve risultare: R4 = R*sqrt(4)
+
+Quindi la formula generale della lunghezza della corda in funzione del numero dei giorni 'g' vale:
+
+  R = R*sqrt(g)
+
+(setq R 1)
+(setq g 0)
+(collect (begin (++ g) (mul R (sqrt g))) 10)
+;-> (1 1.414213562373095 1.732050807568877 2 2.23606797749979
+;->  2.449489742783178 2.645751311064591 2.82842712474619 3 3.16227766016838)
+
+
+----------------
+21 botti di vino
+----------------
+
+Un mercante di vino lascia in eredità ai suoi tre figli 21 botti tutte uguali:
+- 7 botti piene di vino fino all'orlo
+- 7 botti piene a metà
+- 7 botti completamente vuote
+La condizione dell'eredità è la seguente: i tre fratelli devono dividersi sia le botti sia il vino in parti perfettamente uguali, ma senza travasare il vino da una botte all'altra.
+In pratica, ogni figlio deve ricevere esattamente 7 botti e la stessa identica quantità di vino senza aprire i recipienti.
+
+Calcoliamo il totale spettante a ciascuno: essendoci 21 botti in totale, ogni fratello deve avere 7 botti. Per quanto riguarda il liquido, 7 botti piene più 7 mezze botti equivalgono a 10 botti e mezza di vino in totale, quindi a ciascuno spettano 3 botti e mezza di vino.
+
+Per ogni figlio consideriamo tre variabili:
+  p: numero di botti piene.
+  m: numero di botti a metà.
+  v: numero di botti vuote.
+
+Le condizioni che ogni figlio deve rispettare sono:
+  Numero di botti:  p + m + v = 7
+  Quantità di vino: p + m/2 = 3.5
+
+Moltiplicando la seconda equazione per 2:
+  2p + m = 7
+
+Quindi dobbiamo trovare tutte le terne di interi non negativi che soddisfano le seguenti due espressioni:
+  1) p + m + v = 7
+  2) 2*p + m = 7
+
+Ricerca delle combinazioni possibili
+Possiamo ricavare:
+  m = 7 - 2*p
+  v = p
+
+Pertanto, le possibili distribuzioni per un singolo figlio sono:
+  +-------+------+-------+
+  | Piene | Metà | Vuote |
+  +-------+------+-------+
+  | 0     | 7    | 0     |
+  | 1     | 5    | 1     |
+  | 2     | 3    | 2     |
+  | 3     | 1    | 3     |
+  +-------+------+-------+
+Queste sono tutte le combinazioni possibili.
+
+Distribuzione fra i tre figli
+Adesso dobbiamo combinare le quattro possibilità, rispettando anche le disponibilità complessive:
+- 7 botti piene
+- 7 botti a metà
+- 7 botti vuote
+In altre parole abbiamo i seguenti vincoli:
+  1) p1 + p2 + p3 = 7
+  2) m1 + m2 + m3 = 7
+  3) v1 + v2 + v3 = 7
+
+Possiamo quindi provare tutte le combinazioni delle quattro distribuzioni e conservare quelle che soddisfano questi tre vincoli.
+Usiamo un algoritmo di ricerca esaustiva con vincoli, cercando tutte le possibili distribuzioni delle botti e scartando quelle che non rispettano le condizioni.
+L'algoritmo è generale, infatti se cambiamo il numero delle botti, il numero dei figli o le quantità iniziali di vino, possiamo mantenere lo stesso principio di ricerca, modificando soltanto i vincoli.
+
+(define (distribuisci)
+  (letn ((possibilita '())
+         (soluzioni '()))
+    ; Genera tutte le distribuzioni possibili
+    ; per un singolo figlio
+    (for (p 0 3)
+      (let ((m (- 7 (* 2 p)))
+            (v p))
+        (push (list p m v) possibilita -1)))
+    ; Prova tutte le combinazioni per i tre figli
+    (dolist (a possibilita)
+      (dolist (b possibilita)
+        (dolist (c possibilita)
+          (if (and
+                (= (+ (a 0) (b 0) (c 0)) 7)
+                (= (+ (a 1) (b 1) (c 1)) 7)
+                (= (+ (a 2) (b 2) (c 2)) 7))
+              (push (list a b c) soluzioni -1)))))
+    soluzioni))
+
+(distribuisci)
+;-> (((1 5 1) (3 1 3) (3 1 3))
+;->  ((2 3 2) (2 3 2) (3 1 3))
+;->  ((2 3 2) (3 1 3) (2 3 2))
+;->  ((3 1 3) (1 5 1) (3 1 3))
+;->  ((3 1 3) (2 3 2) (2 3 2))
+;->  ((3 1 3) (3 1 3) (1 5 1)))
+
+Le sei soluzioni ottenute rappresentano soltanto due distribuzioni distinte: le altre differiscono esclusivamente per l'ordine dei figli.
+
+Le due soluzioni sono:
+Prima soluzione
+Erede     Botti piene   Botti a metà   Botti vuote   Totale botti   Totale vino
+Figlio 1  3             1              3             7              3.5
+Figlio 2  3             1              3             7              3.5
+Figlio 3  1             5              1             7              3.5
+
+Seconda soluzione
+Erede     Botti piene   Botti a metà   Botti vuote   Totale botti   Totale vino
+Figlio 1  2             3              2             7              3.5
+Figlio 2  2             3              2             7              3.5
+Figlio 3  3             1              3             7              3.5
+
 ============================================================================
 
