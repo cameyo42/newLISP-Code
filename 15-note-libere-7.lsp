@@ -10632,6 +10632,12 @@ UNO + DUE = TRE
 (length (solve-all '("uno" "due") "tre" "+"))
 ;-> 492
 
+BELLA + RICCIA = ANGELO
+(time (println (solve-all '("bella" "riccia") "angelo" "+")))
+;-> ((("a" 8) ("b" 5) ("c" 1) ("e" 2) ("g" 3) ("i" 9)
+;->   ("l" 0) ("n" 4) ("o" 6) ("r" 7)))
+;-> 42347.438
+
 Soluzione fornita da rickyboy:
 
 ;; Puzzle posed by user cameyo on the newLISP Forum at:

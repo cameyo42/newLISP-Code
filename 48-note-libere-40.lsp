@@ -6173,5 +6173,240 @@ Figlio 1  2             3              2             7              3.5
 Figlio 2  2             3              2             7              3.5
 Figlio 3  3             1              3             7              3.5
 
+
+----------------
+Dadi rossi e blu
+----------------
+
+Abbiamo due gruppi (uno rosso e uno blu) di n dadi a n facce, ciascuno dei quali riporta i numeri da 1 a n.
+Lanciamo contemporaneamente tutti i 2n dadi.
+Dimostrare che deve esistere un sottoinsieme non vuoto dei dadi rossi e un sottoinsieme non vuoto dei dadi blu che hanno la stessa somma.
+
+Vediamo alcuni risultati utilizzando una simulazione che restituisce tutte le somme uguali dei sottoinsiemi di due lanci.
+
+(define (powerset lst)
+"Generate all sublists of a list"
+  (if (empty? lst)
+      (list '())
+      (let ((element (first lst))
+            (p (powerset (rest lst))))
+         (extend (map (fn (subset) (cons element subset)) p) p))))
+
+(define (simula n)
+  (local (L1 L2 V1 V2)
+    (setq L1 (rand n n))
+    (setq L2 (rand n n))
+    (setq V1 (map (fn(x) (apply + x)) (powerset L1)))
+    (setq V2 (map (fn(x) (apply + x)) (powerset L2)))
+    (setq res (intersect V1 V2))
+    (if (> (length res) 1)
+        res
+        nil)))
+
+(simula 5)
+;-> (9 6 7 4 5 2 3 0)
+
+(filter nil? (map simula (dup 10 100)))
+;-> ()
+
+Dimostrazione matematica
+------------------------
+Siano r1,...,rn i risultati dei dadi rossi e b1,...,bn quelli dei dadi blu, tutti compresi tra 1 e n.
+Poniamo:
+  R = r1 + ... + rn
+  B = b1 + ... + bn
+Scambiando i colori, possiamo supporre R <= B.
+Definiamo le somme parziali:
+  X_i = r1 + ... + r_i    (0 <= i <= n)
+  Y_j = b1 + ... + b_j    (0 <= j <= n)
+  con X_0 = Y_0 = 0.
+Entrambe le successioni sono strettamente crescenti, perche' ogni dado vale almeno 1.
+
+Caso 1: R = B
+Basta prendere tutti i dadi rossi e tutti i dadi blu: le loro somme sono uguali.
+
+Caso 2: R < B
+Per ogni i = 0,1,...,n, sia j(i) il piu' grande indice j tale che:
+  Y_j <= X_i
+Questo indice esiste perche' Y_0 = 0 <= X_i.
+Poniamo:
+  f(i) = X_i - Y_j(i) >= 0
+Poiche' X_i <= R < B = Y_n, si ha necessariamente:
+  j(i) < n
+Per la massimalita' di j(i) vale quindi:
+  Y_(j(i)+1) > X_i
+e dunque:
+  f(i) < Y_(j(i)+1) - Y_j(i)
+  f(i) < b_(j(i)+1) <= n
+Pertanto:
+  f(i) appartiene a {0,1,...,n-1}
+I valori f(0), f(1),...,f(n) sono n+1 numeri che possono assumere soltanto n valori distinti.
+Per il principio dei cassetti, esistono quindi due indici i < i' tali che:
+  f(i) = f(i')
+Sviluppando l'uguaglianza:
+  X_i - Y_j(i) = X_i' - Y_j(i')
+da cui:
+  X_i' - X_i = Y_j(i') - Y_j(i)
+Il membro sinistro e':
+  r_(i+1) + ... + r_i'
+ed e' strettamente positivo, perche' i' > i.
+Di conseguenza anche:
+  Y_j(i') - Y_j(i) > 0
+e quindi:
+  j(i') > j(i)
+Abbiamo dunque trovato due sottoinsiemi non vuoti:
+  {r_(i+1),...,r_i'} e {b_(j(i)+1),...,b_j(i')}
+le cui somme sono uguali.
+Questo conclude la dimostrazione.
+
+Il passaggio decisivo e' la costruzione della funzione:
+  f(i) = X_i - Y_j(i)
+Questa funzione trasforma il problema in un'applicazione immediata del principio dei cassetti.
+
+Punti essenziali:
+1) Esistenza di j(i): e' garantita da Y_0 = 0 <= X_i.
+2) Limite superiore di j(i): poiche' X_i <= R < B = Y_n, necessariamente j(i) < n.
+3) Intervallo dei valori di f: dalla massimalita' di j(i) otteniamo:
+   0 <= f(i) < b_(j(i)+1) <= n
+   Essendo f(i) intero, appartiene a {0,1,...,n-1}.
+4) Principio dei cassetti: abbiamo n+1 valori di f e soltanto n valori possibili. Quindi almeno due devono coincidere.
+5) Non vacuita' dei sottoinsiemi: l'uguaglianza delle differenze, insieme a i < i', garantisce che anche j(i) < j(i').
+
+Il punto piu' interessante e' che non occorre confrontare tutte le 2^n - 1 somme dei sottoinsiemi: e' sufficiente considerare soltanto n+1 somme parziali per ciascun colore.
+Inoltre, la dimostrazione e' costruttiva: una volta individuati due indici i,i' con lo stesso valore di f, i due sottoinsiemi cercati sono immediatamente determinati.
+L'idea fondamentale consiste nel confrontare progressivamente le somme parziali rosse con quelle blu, misurando ogni volta lo scarto rispetto alla piu' grande somma blu che non supera quella rossa.
+Lo scarto puo' assumere soltanto n valori, mentre le somme rosse considerate sono n+1: da qui nasce necessariamente l'uguaglianza cercata.
+
+Adesso vediamo una possibile implementazione della dimostrazione.
+
+(define (lanci n)
+  (let (lst '())
+    (dotimes (i n)
+      (push (+ 1 (rand n)) lst -1))
+    lst
+  )
+)
+
+(define (somme-parziali lst)
+  (let ((s 0) (res '(0)))
+    (dolist (x lst)
+      (inc s x)
+      (push s res -1))
+    res
+  )
+)
+
+(define (indice-j x Y n)
+  (let ((j 0))
+    (while (and (< j n)
+                (<= (nth (+ j 1) Y) x))
+      (++ j))
+    j
+  )
+)
+
+(define (sottoinsiemi-uguali n)
+  (local (rossi blu R B X Y ris i j f k jj ff s)
+    ; Verifica che il numero di dadi sia positivo.
+    (if (< n 1)
+        nil
+        (begin
+          ; Genera i risultati dei due gruppi di dadi.
+          ; Ogni dado assume un valore casuale compreso tra 1 e n.
+          (setq rossi (lanci n))
+          (setq blu (lanci n))
+          ; Calcola le somme complessive dei due gruppi.
+          (setq R (apply + rossi))
+          (setq B (apply + blu))
+          ; Per la dimostrazione assumiamo che la somma dei rossi
+          ; sia minore o uguale a quella dei blu.
+          ; Se non è così, scambiamo i due gruppi.
+          (if (> R B)
+              (begin
+                (setq s rossi)
+                (setq rossi blu)
+                (setq blu s)
+                (setq s R)
+                (setq R B)
+                (setq B s)
+              )
+          )
+          ; Calcola le somme parziali dei due gruppi.
+          ; X e Y contengono n+1 elementi e iniziano entrambi da 0.
+          ; Per esempio, con (2 3 1), si ottiene (0 2 5 6).
+          (setq X (somme-parziali rossi))
+          (setq Y (somme-parziali blu))
+          (setq ris nil)
+          ; Se le somme totali sono uguali, i due gruppi interi
+          ; costituiscono già una soluzione.
+          (if (= R B)
+              (setq ris (list rossi blu))
+              ; Altrimenti, per ogni somma parziale X[i],
+              ; individua il massimo indice j tale che Y[j] <= X[i].
+              ; La differenza f = X[i] - Y[j] è un intero
+              ; compreso tra 0 e n-1.
+              ;
+              ; Ci sono n+1 valori di f, ma soltanto n valori
+              ; possibili: per il principio dei cassetti,
+              ; almeno due di essi devono essere uguali.
+              (begin
+                (setq i 0)
+                (while (and (<= i n) (not ris))
+                  (setq j (indice-j (nth i X) Y n))
+                  (setq f (- (nth i X) (nth j Y)))
+                  ; Confronta f con tutti i valori precedenti.
+                  (setq k 0)
+                  (while (and (< k i) (not ris))
+                    (setq jj (indice-j (nth k X) Y n))
+                    (setq ff (- (nth k X) (nth jj Y)))
+                    ; Se le due differenze coincidono, allora:
+                    ; X[i] - X[k] = Y[j] - Y[jj].
+                    ; Abbiamo quindi trovato due sottoinsiemi
+                    ; non vuoti con la stessa somma.
+                    (if (= f ff)
+                        (setq ris
+                          (list
+                            ; I dadi rossi compresi tra k e i-1.
+                            (slice rossi k (- i k))
+                            ; I dadi blu compresi tra jj e j-1.
+                            (slice blu jj (- j jj))
+                          )
+                        )
+                    )
+                    (++ k)
+                  )
+                  (++ i)
+                )
+              )
+          )
+          ; Restituisce i gruppi originali e i due sottoinsiemi
+          ; trovati, insieme alla loro somma comune.
+          (if ris
+              (list
+                (list "Rossi" rossi)
+                (list "Blu" blu)
+                (list "Sottoinsieme rosso" (nth 0 ris))
+                (list "Sottoinsieme blu" (nth 1 ris))
+                (list "Somma" (apply + (nth 0 ris)))
+              )
+              nil
+          )
+        )
+    )
+  )
+)
+
+Proviamo:
+
+(sottoinsiemi-uguali 8)
+;-> (("Rossi" (2 2 5 6 5 3 4 1)) ("Blu" (6 5 5 6 7 2 5 7))
+;->  ("Sottoinsieme rosso" (5 6)) ("Sottoinsieme blu" (6 5))
+;->  ("Somma" 11))
+
+> (sottoinsiemi-uguali 8)
+;-> (("Rossi" (3 2 1 7 7 6 2 3)) ("Blu" (8 5 6 1 6 8 3 5))
+;->  ("Sottoinsieme rosso" (3 2 1 7)) ("Sottoinsieme blu" (8 5))
+;->  ("Somma" 13))
+
 ============================================================================
 

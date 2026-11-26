@@ -3835,6 +3835,7 @@ NOTE LIBERE 40
   Divisione delle risorse
   Pecora al palo
   21 botti di vino
+  Dadi rossi e blu
 
 PROBLEMI SUI DADI
 =================
