@@ -6182,7 +6182,7 @@ Abbiamo due gruppi (uno rosso e uno blu) di n dadi a n facce, ciascuno dei quali
 Lanciamo contemporaneamente tutti i 2n dadi.
 Dimostrare che deve esistere un sottoinsieme non vuoto dei dadi rossi e un sottoinsieme non vuoto dei dadi blu che hanno la stessa somma.
 
-Vediamo alcuni risultati utilizzando una simulazione che restituisce tutte le somme uguali dei sottoinsiemi di due lanci.
+Vediamo alcuni risultati utilizzando una simulazione che restituisce tutte le somme uguali dei sottoinsiemi del lancio di 2n dadi.
 
 (define (powerset lst)
 "Generate all sublists of a list"
@@ -6193,7 +6193,7 @@ Vediamo alcuni risultati utilizzando una simulazione che restituisce tutte le so
          (extend (map (fn (subset) (cons element subset)) p) p))))
 
 (define (simula n)
-  (local (L1 L2 V1 V2)
+  (local (L1 L2 V1 V2 res)
     (setq L1 (rand n n))
     (setq L2 (rand n n))
     (setq V1 (map (fn(x) (apply + x)) (powerset L1)))
@@ -6283,27 +6283,21 @@ Adesso vediamo una possibile implementazione della dimostrazione.
   (let (lst '())
     (dotimes (i n)
       (push (+ 1 (rand n)) lst -1))
-    lst
-  )
-)
+    lst))
 
 (define (somme-parziali lst)
   (let ((s 0) (res '(0)))
     (dolist (x lst)
-      (inc s x)
+      (++ s x)
       (push s res -1))
-    res
-  )
-)
+    res))
 
 (define (indice-j x Y n)
   (let ((j 0))
     (while (and (< j n)
                 (<= (nth (+ j 1) Y) x))
       (++ j))
-    j
-  )
-)
+    j))
 
 (define (sottoinsiemi-uguali n)
   (local (rossi blu R B X Y ris i j f k jj ff s)
@@ -6403,10 +6397,103 @@ Proviamo:
 ;->  ("Sottoinsieme rosso" (5 6)) ("Sottoinsieme blu" (6 5))
 ;->  ("Somma" 11))
 
-> (sottoinsiemi-uguali 8)
+(sottoinsiemi-uguali 8)
 ;-> (("Rossi" (3 2 1 7 7 6 2 3)) ("Blu" (8 5 6 1 6 8 3 5))
 ;->  ("Sottoinsieme rosso" (3 2 1 7)) ("Sottoinsieme blu" (8 5))
 ;->  ("Somma" 13))
+
+(sottoinsiemi-uguali 100)
+;-> (("Rossi" (14 85 87 60 73 86 2 13 71 62 22 7 17 63 35 32 37 67 81 81 53
+;->    62 80 91 15 64 41 26 14 86 7 43 58 31 55 23 32 12 81 14 29 79 90 79
+;->    75 62 37 86 23 87 23 25 55 99 6 9 53 43 10 26 90 24 15 13 94 9 5 6
+;->    34 92 40 44 95 84 54 85 70 40 26 1 53 96 40 25 59 26 69 95 44 90 1
+;->    95 61 79 58 15 23 39 1 42))
+;->  ("Blu" (59 36 50 9 75 62 63 70 81 15 58 87 92 62 73 5 67 98 32 57 31 18
+;->    11 87 86 75 16 33 8 8 65 83 55 45 41 30 47 51 16 33 74 32 83 96 88 73
+;->    31 95 13 7 79 53 61 96 8 88 66 33 11 51 23 30 92 56 67 12 50 38 50 80
+;->    51 39 69 54 61 40 1 71 11 63 87 50 75 50 39 79 56 36 96 64 18 38 14
+;->    75 96 62 3 33 6 64))
+;->  ("Sottoinsieme rosso" (87 60 73 86 2 13 71 62 22 7))
+;->  ("Sottoinsieme blu" (50 9 75 62 63 70 81 15 58))
+;->  ("Somma" 483))
+(apply + '(87 60 73 86 2 13 71 62 22 7))
+;-> 483
+(apply + '(50 9 75 62 63 70 81 15 58))
+;-> 483
+
+
+------------------------------------
+Solitario con palline bianche e nere
+------------------------------------
+
+Abbiamo una scatola che contiene un certo numero di palline Bianche e Nere (almeno una pallina per colore).
+Il solitario ha le seguenti regole:
+1) Si estrae una pallina a caso e si annota il colore.
+2) Si continua ad estrarre palline a caso fino a che non si estre una pallina di colore diverso dalla prima.
+3) Quest'ultima pallina viene reinserita nella scatola.
+4) Si continua il solitario ripetendo i passi 1, 2 e 3.
+5) Il gioco termina quando la scatola diventa vuota: se l'ultima pallina estratta è Bianca, allora il solitario è riuscito.
+
+(define (simula M show)
+  ; palline Bianche
+  (setq B (dup "b" (+ (rand M) 1) true))
+  ; palline Nere
+  (setq N (dup "n" (+ (rand M) 1) true))
+  ; creazione della scatola con le palline
+  (setq box (append B N))
+  ; ciclo fino al termine del solitario...
+  (until (= (length box) 1)
+    ; Mischia le palline della scatola
+    (setq box (randomize box true))
+    (if show (println "box: " box))
+    (setq eq nil)
+    ; Colore della prima pallina estratta di ogni turno
+    (setq color (pop box))
+    (if show (println "colore base: " color))
+    ; ciclo di estrazione fino a che non si estrae una pallina di colore diverso
+    ; oppure la scatola contiene una sola pallina...
+    (until (or eq (= (length box) 1))
+      ; pallina corrente estratta
+      (setq cur (pop box))
+      (if show (println "colore estratto: " cur))
+      ; se il colore della pallina corrente è diverso
+      ; da quello della prima pallina estratta, allora il turno è finito
+      (if-not (= color cur)
+        (begin
+          (setq eq true)
+          (push cur box))))
+    (if show (read-line))
+  )
+  ; verifica se il solitario è riuscito
+  (if (= (box 0) "b") 1 0))
+
+Proviamo:
+
+(simula 5 true)
+;-> box: ("n" "n" "b" "b")
+;-> colore base: n
+;-> colore estratto: n
+;-> colore estratto: b
+;-> box: ("b" "b")
+;-> colore base: b
+;-> 1
+
+Al massimo 10 palline per ogni colore:
+(count '(1) (collect (simula 10) 1e6))
+;-> 500019
+
+Al massimo 100 palline per ogni colore:
+(count '(1) (collect (simula 100) 1e6))
+;-> (500179)
+
+Quindi la probabilità di riuscita del solitario vale 1/2 (indipendentemente dal numero di palline Bianche e Nere).
+
+Dimostrazione
+Prima di ogni turno di gioco, le palline rimanenti vengano disposte in un ordine casuale le scegliamo procedendo da sinistra.
+In questo modo nel penultimo turno, tutte le palline rimaste risultano essere dello stesso colore.
+Poco prima del penultimo turno, invece, sono presenti palline di entrambi i colori: tutte quelle Bianche si trovano a sinistra e tutte quelle Nere a destra, o viceversa.
+Indipendentemente dal numero di palline di ciascun colore in questa fase (o inizialmente), queste due configurazioni sono equiprobabili.
+Poiché la prima porta a una vittoria e la seconda a una sconfitta, la probabilità di vincere è pari a 1/2 (indipendentemente dal numero di palline Nere e Bianche).
 
 ============================================================================
 

@@ -3836,6 +3836,7 @@ NOTE LIBERE 40
   Pecora al palo
   21 botti di vino
   Dadi rossi e blu
+  Solitario con palline bianche e nere
 
 PROBLEMI SUI DADI
 =================
