@@ -3837,6 +3837,8 @@ NOTE LIBERE 40
   21 botti di vino
   Dadi rossi e blu
   Solitario con palline bianche e nere
+  Somma di quadrati di numeri consecutivi
+  Percentuali in cascata
 
 PROBLEMI SUI DADI
 =================

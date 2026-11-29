@@ -6495,5 +6495,170 @@ Poco prima del penultimo turno, invece, sono presenti palline di entrambi i colo
 Indipendentemente dal numero di palline di ciascun colore in questa fase (o inizialmente), queste due configurazioni sono equiprobabili.
 Poiché la prima porta a una vittoria e la seconda a una sconfitta, la probabilità di vincere è pari a 1/2 (indipendentemente dal numero di palline Nere e Bianche).
 
+
+---------------------------------------
+Somma di quadrati di numeri consecutivi
+---------------------------------------
+
+Se prendiamo 8 numeri consecutivi, possiamo costruire due gruppi di 4 numeri che hanno la stessa somma dei quadrati?
+Esempio:
+Numeri consecutivi: 6, 7, 8, 9, 10, 11, 12, 
+In questo caso i quadrati di questi otto numeri possono essere organizzati in parti uguali:
+  6^2 + 9^2 + 11^2 + 12^2 = 382 = 7^2 + 8^2 + 10^2 + 13^2.
+
+Vediamo di risolvere il problema con la forza bruta.
+
+(define (perm lst)
+"Generate all permutations without repeating from a list of items"
+  (local (i indici out)
+    (setq indici (dup 0 (length lst)))
+    (setq i 0)
+    ; aggiungiamo la lista iniziale alla soluzione
+    (setq out (list lst))
+    (while (< i (length lst))
+      (if (< (indici i) i)
+          (begin
+            (if (zero? (% i 2))
+              (swap (lst 0) (lst i))
+              (swap (lst (indici i)) (lst i)))
+            (push lst out -1)
+            (++ (indici i))
+            (setq i 0))
+          (begin
+            (setf (indici i) 0)
+            (++ i))))
+    out))
+
+(define (gruppi start)
+  (local (out numeri permute nums1 nums2)
+    (setq out '())
+    ; creazione degli 8 numeri in sequenza partendo da 'start'
+    (setq numeri (sequence start (+ start 7)))
+    ; calcolo di tutte le permutazioni
+    (setq permute (perm numeri))
+    ; ciclo per ogni permutazione...
+    (dolist (p permute)
+      ; primo gruppo di 4 numeri
+      (setq nums1 (map (fn(x) (* x x)) (slice p 0 4)))
+      ; secondo gruppo di 4 numeri
+      (setq nums2 (map (fn(x) (* x x)) (slice p 4)))
+      ; controllo somma dei quadrati
+      (if (= (apply + nums1) (apply + nums2))
+          (push (list (sort nums1)  (sort nums2)) out -1)))
+    ; creazione dell'output
+    (if out 
+        (list (apply + (out 0 1)) (unique out))
+        nil)))
+
+Proviamo:
+
+(gruppi 6)
+;-> (382 (((36 81 121 144) (49 64 100 169))
+;->       ((49 64 100 169) (36 81 121 144))))
+382 = 6^2 + 9^2 + 11^2 + 12^2 = 7^2 + 8^2 + 10^2 + 13^2 
+
+(gruppi 1)
+;-> (102 (((1 16 36 49) (4 9 25 64)) ((4 9 25 64) (1 16 36 49))))
+102 = 1^2 + 4^2 + 6^2 + 7^2 = 2^2 + 3^2 + 5^2 + 8^2
+
+Notiamo che dati i numeri in sequenza:
+
+  n, n+1 n+2, n+3, n+4, n+5, n+6, n+7
+
+I gruppi sono formati da:
+
+  n^2 + (n+3)^2 + (n+5)^2 (n+6)^2 = (n+1)^2 + (n+2)^2 + (n+4)^2 + (n+7)^2
+
+Infatti risulta:
+
+  n^2 + (n+3)^2 + (n+5)^2 (n+6)^2       = 4n^2 + 28^n + 70
+  (n+1)^2 + (n+2)^2 + (n+4)^2 + (n+7)^2 = 4n^2 + 28^n + 70
+ 
+Quindi la funzione finale è più semplice.
+
+(define (gruppi2 start)
+  (local (n nums1 nums2)
+    (setq n start)
+    (setq nums1 (map (fn(x) (* x x)) (list n (+ n 3) (+ n 5) (+ n 6))))
+    (setq nums2 (map (fn(x) (* x x)) (list (+ n 1) (+ n 2) (+ n 4) (+ n 7))))
+    (if (= (apply + nums1) (apply + nums2))
+        (list (apply + nums1) nums1 nums2)
+        nil)))
+
+Proviamo:
+
+(gruppi2 6)
+;-> (382 (36 81 121 144) (49 64 100 169))
+(gruppi2 1)
+;-> (102 (1 16 36 49) (4 9 25 64))
+(gruppi2 100)
+;-> (42870 (10000 10609 11025 11236) (10201 10404 10816 11449))
+
+
+----------------------
+Percentuali in cascata
+----------------------
+
+Abbiamo un valore iniziale N a cui applichiamo delle percentuali in cascata.
+Per esempio, prima togliamo x1% da N e poi x2% da quello che resta ... e infine xk%.
+Calcolare la percentuale complessiva che abbiamo applicato da N (sia come sconto che come aumento).
+
+Esempio:
+  N = 100
+  x1% = 20%
+  x2% = 10%
+  Applico/tolgo il 20% a 100:
+  20% di 100 = 20
+  100 - 20 = 80
+  Applico/tolgo il 10% a 80:
+  10% di 80 = 8
+  80 - 8 = 72
+  Calcolo la percentuale complessiva:
+  100 - 72 = 28%
+Quindi applicare il 20% di sconto e poi il 10% di sconto è equivalente ad applicare unicamente il 28% di sconto.
+
+Algoritmo
+---------
+1) Convertire ciascuna delle percentuali in forma decimale:
+  0.20 e 0.10
+2) Sottrarre ciascuno di questi valori decimali da 1.00:
+  0.80 e 0.90 (nel caso di un incremento percentuale, aggiungi invece a 1.00)
+3) Moltiplicare questi valori decimali:
+  Se il risultato è superiore a 1.00, sottrarre 1.00 dal valore ottenuto per determinare la percentuale di incremento.
+  0.80 * 0.90 = 0.72
+4) Sottrare questo numero da 1.00:
+  1.00 − 0.72 = 0.28,
+  che in percentuale corrisponde al 28% e rappresenta lo sconto complessivo.
+
+(define (calc-value perc N) (mul N (div perc 100)))
+
+; Funzione che prende una lista di percentuali
+; e restituisce lo sconto complessivo e l'aumento complessivo
+(define (perc lst)
+  (local subs adds prod1 prod2 perc-tot1 perc-tot2)
+    (setq subs (map (fn(x) (sub 1.0 x)) (map (fn(x) (div x 100)) lst)))
+    (setq adds (map (fn(x) (add 1.0 x)) (map (fn(x) (div x 100)) lst)))
+    (setq prod1 (apply mul subs))
+    (if (> prod1 1.0) (sub 1.0 prod1))
+    (setq prod2 (apply mul adds))
+    (if (> prod2 1.0) (sub 1.0 prod2))
+    (setq perc-tot1 (mul 100.0 (sub 1.0 prod1)))
+    (setq perc-tot2 (mul 100.0 (sub prod2 1.0)))
+    (list (round perc-tot1 -4) (round perc-tot2 -4)))
+
+Proviamo:
+
+(perc '(20 10))
+;-> (28 32)
+(perc '(10 20))
+;-> (28 32)
+
+(perc '(90 90))
+;-> (99 261)
+(perc '(50 50))
+;-> (75 125)
+(perc '(50 50 50 50 50))
+;-> (96.875 659.375)
+
 ============================================================================
 
