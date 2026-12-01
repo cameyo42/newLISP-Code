@@ -3839,6 +3839,7 @@ NOTE LIBERE 40
   Solitario con palline bianche e nere
   Somma di quadrati di numeri consecutivi
   Percentuali in cascata
+  Quadrato della somma e unione dei numeri
 
 PROBLEMI SUI DADI
 =================

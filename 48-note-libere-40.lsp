@@ -6601,7 +6601,7 @@ Percentuali in cascata
 
 Abbiamo un valore iniziale N a cui applichiamo delle percentuali in cascata.
 Per esempio, prima togliamo x1% da N e poi x2% da quello che resta ... e infine xk%.
-Calcolare la percentuale complessiva che abbiamo applicato da N (sia come sconto che come aumento).
+Calcolare la percentuale complessiva che abbiamo applicato a N (sia come sconto che come aumento).
 
 Esempio:
   N = 100
@@ -6659,6 +6659,76 @@ Proviamo:
 ;-> (75 125)
 (perc '(50 50 50 50 50))
 ;-> (96.875 659.375)
+
+Formula:
+
+  Perc-totale = (Prod[i=1,k]f(i) - 1)*100
+  dove: f(i) = 1 + x(i)/100
+
+Se Perc-totale è negativo, abbiamo uno sconto.
+Se Perc-totale è positivo, abbiamo un aumento.
+
+(define (percentuale-cumulativa lst aumento)
+  (let (fattore 1)
+    (dolist (x lst)
+      (setq fattore
+        (mul fattore
+          (add 1 (mul aumento (div x 100))))))
+    (round (mul (sub fattore 1) 100) -4)))
+
+Proviamo:
+
+(percentuale-cumulativa '(10 20) 1)
+;-> 32
+(percentuale-cumulativa '(20 10) -1)
+;-> -28
+(percentuale-cumulativa '(90 90) 1)
+;-> 261
+(percentuale-cumulativa '(90 90) -1)
+;-> -99
+(percentuale-cumulativa '(50 50) 1)
+;-> 125
+(percentuale-cumulativa '(50 50) -1)
+;-> -75
+(percentuale-cumulativa '(50 50 50 50 50) -1)
+;-> -96.875
+
+
+----------------------------------------
+Quadrato della somma e unione dei numeri
+----------------------------------------
+
+Determinare le coppie di numeri per cui risulta che il quadrato della loro somma è uguale all'unione dei due numeri.
+
+Esempi:
+  (5288 + 1984)^2 = 52881984
+  "5288" Unione "1984" = "52881984"
+  Quindi 5288 e 1984 sono una coppia valida.
+
+  (472 + 123)^2 = 354025
+  "472" Unione "123" = "472123"
+  Quindi 472 e 123 non sono una coppia valida.
+
+(define (coppie limite)
+  (for (n1 1 limite)
+    (for (n2 1 limite)
+      (setq val (* (+ n1 n2) (+ n1 n2)))
+      (if (= (string val) (string n1 n2))
+          (println n1 { } n2 { } val)))))
+
+(time (coppie 10000))
+;-> 8 1 81
+;-> 20 25 2025
+;-> 30 25 3025
+;-> 88 209 88209
+;-> 494 209 494209
+;-> 494 1729 4941729
+;-> 744 1984 7441984
+;-> 2450 2500 24502500
+;-> 2550 2500 25502500
+;-> 5288 1984 52881984
+;-> 6048 1729 60481729
+;-> 108603.607
 
 ============================================================================
 
