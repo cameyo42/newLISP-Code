@@ -3840,6 +3840,11 @@ NOTE LIBERE 40
   Somma di quadrati di numeri consecutivi
   Percentuali in cascata
   Quadrato della somma e unione dei numeri
+  Numeri con radice digitale uguale al numero di cifre
+  Moltiplicazione e inversione di numeri
+  Cubi come somma di numeri dispari consecutivi
+  Sempre 22
+  Espressione sorprendente
 
 PROBLEMI SUI DADI
 =================

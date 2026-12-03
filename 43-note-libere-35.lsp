@@ -5459,6 +5459,8 @@ Le soluzioni si ottengono inserendo qualsiasi numero di '9' al centro.
 ;-> 4 219999978 879999912
 ;-> 9 109999989 989999901
 
+Vedi anche "Moltiplicazione e inversione di numeri" su "Note libere 40".
+
 
 --------------------------------
 Probabilità di superare un esame

@@ -6730,5 +6730,301 @@ Esempi:
 ;-> 6048 1729 60481729
 ;-> 108603.607
 
+
+----------------------------------------------------
+Numeri con radice digitale uguale al numero di cifre
+----------------------------------------------------
+
+Determinare la sequenza dei numeri naturali che hanno la radice digitale uguale al numero di cifre.
+Esempio:
+  N = 354 
+  radice digitale = 3 + 5 + 4 = 12 --> 1 + 2 = 3
+  numero di cifre = 3
+  Quindi 354 appartiene alla sequenza.
+
+La radice digitale di un numero può valere al massimo 9, quindi tutti i numeri con più di 9 cifre non appartengono alla sequenza: l'ultimo termine della sequenza è a(111111111) =  999999999
+
+Sequenza OEIS A302563:
+Numbers whose digital root is equal to their number of digits.
+  1, 11, 20, 29, 38, 47, 56, 65, 74, 83, 92, 102, 111, 120, 129, 138, 147,
+  156, 165, 174, 183, 192, 201, 210, 219, 228, 237, 246, 255, 264, 273,
+  282, 291, 300, 309, 318, 327, 336, 345, 354, 363, 372, 381, 390, 399,
+  408, 417, 426, 435, 444, ...
+
+(define (digit-root num)
+"Calculate the repeated sum of the digits of an integer"
+    (+ 1 (% (- (abs num) 1) 9)))
+
+(define (seq limite)
+  (let (out '())
+    (for (num 1 limite)
+      (if (= (digit-root num) (length num)) (push num out -1)))
+  out))
+
+(seq 1e3)
+;-> (1 11 20 29 38 47 56 65 74 83 92 102 111 120 129 138 147 156 165 174
+;->  183 192 201 210 219 228 237 246 255 264 273 282 291 300 309 318 327
+;->  336 345 354 363 372 381 390 399 408 417 426 435 444 453 462 471 480
+;->  489 498 507 516 525 534 543 552 561 570 579 588 597 606 615 624 633
+;->  642 651 660 669 678 687 696 705 714 723 732 741 750 759 768 777 786
+;->  795 804 813 822 831 840 849 858 867 876 885 894 903 912 921 930 939
+;->  948 957 966 975 984 993)
+
+
+--------------------------------------
+Moltiplicazione e inversione di numeri
+--------------------------------------
+
+Dato un numero intero positivo con N cifre, determinare (se esiste) la cifra (1..9) che moltiplicata per il numero dato restituisce il numero con le cifre invertite:
+
+  a(1)a(2)...a(n) * cifra = a(n)...a(2)a(1)
+
+Esempio:
+  numero = 1089
+  cifra = 9
+  1089 * 9 = 9801
+  Quindi 1089 e 9 moltiplicati invertono 1089 (9801).
+
+(define (coppie limite)
+  (let ((out '()) )
+    (for (num 1 limite)
+      (for (cifra 2 9)
+        (if (= (string (* num cifra)) (reverse (string num)))
+            (push (list num cifra) out -1))))
+    out))
+
+Proviamo:
+
+(coppie 1e4)
+;-> ((1089 9) (2178 4))
+(coppie 1e5)
+;-> ((1089 9) (2178 4) (10989 9) (21978 4))
+(coppie 1e6)
+;-> ((1089 9) (2178 4) (10989 9) (21978 4) (109989 9) (219978 4))
+
+Soluzione generale:
+
+  cifra = 4
+  numero = 21 99...99 78
+Esempi:
+  4 * 2178 = 8712
+  4 * 21978 = 87912
+  4 * 219978 = 879912
+  4 * 2199978 = 8799912
+  ...
+
+  cifra = 9
+  numero = 10 99...99 89
+Esempi:
+  9 * 1089 = 9801
+  9 * 10989 = 98901
+  9 * 109989 = 989901
+  9 * 1099989 = 9899901
+
+Vedi anche "X*Y = reverse(Y)" su "Note libere 35".
+
+
+---------------------------------------------
+Cubi come somma di numeri dispari consecutivi
+---------------------------------------------
+
+I numeri dispari possono essere disposti in modo da generare cubi di numeri:
+
+  1 = 1 = 1^3
+  3 + 5 = 8 = 2^3
+  7 + 9 + 11 = 27 = 3^3
+  13 + 15 + 17 + 19 = 64 = 4^3
+  21 + 23 + 25 + 27 + 29 = 125 = 5^3
+  31 + 33 + 35 + 37 + 39 + 41 = 216 = 6^3
+
+Dove i numeri dispari necessari per costruire il cubo di N iniziano esattamente dopo quelli già utilizzati per costruire il cubo di N-1.
+
+Dato un numero N vogliamo calcolare la sequenza di numeri da sommare per ottenere il cubo di N.
+Questo si può fare direttamente con una formula.
+Per ottenere N^3 dobbiamo sommare N numeri dispari consecutivi.
+Il primo numero dispari della sequenza è:
+
+  a1 = N*(N-1) + 1
+
+Gli altri si ottengono aggiungendo 2 ogni volta.
+Quindi la sequenza è:
+
+ N*(N-1)+1,N*(N-1)+3,...N(N+1)-1
+
+Esempio
+  N = 5
+  Primo numero: 5*4 + 1 = 21
+  Ultimo numero: 5*6 - 1 = 29
+  Quantità di numeri: 5
+  Numeri: (21+23+25+27+29) = 125 = 5^3
+
+La somma di una progressione aritmetica è:
+
+  S = (N/2)*(a(1) + a(N))
+
+Sostituendo primo e ultimo termine:
+
+  S = (N/2)*(N*(N-1) + 1 + N*(N+1) - 1) =
+    = (N/2)*(2*N^2) = N^3
+
+(define (cubo-dispari N)
+  (let (inizio (+ (* N (- N 1)) 1))
+    (map (fn (x) (+ inizio (* 2 x)))
+         (slice (sequence 0 N) 0 N))))
+
+(define (cubo-dispari N)
+  ; Calcola il primo numero dispari della sequenza.
+  ; I numeri dispari da sommare sono N e iniziano da N*(N-1)+1.
+  (let (inizio (+ (* N (- N 1)) 1))
+    ; MAP applica una funzione a ciascun elemento della lista ricevuta.
+    ; (sequence 0 N) genera la lista (0 1 2 ... N).
+    ; SLICE estrae i primi N elementi, eliminando l'ultimo elemento N.
+    ; Si ottiene quindi la lista degli indici (0 1 2 ... N-1).
+    ; La funzione anonima:
+    ;   (fn (x) (add inizio (mul 2 x)))
+    ; trasforma ogni indice x nel corrispondente numero dispari:
+    ;   x = 0  -> inizio
+    ;   x = 1  -> inizio + 2
+    ;   x = 2  -> inizio + 4
+    ;   ...
+    ;   x = N-1 -> inizio + 2*(N-1)
+    ; MAP restituisce la lista dei numeri dispari così ottenuti.
+    ; MAP non modifica la lista originale:
+    ; ne costruisce una nuova applicando la funzione a ogni elemento.
+    ; In questo caso trasforma una lista di indici in 
+    ; una lista di numeri dispari consecutivi.
+    (map (fn (x) (+ inizio (* 2 x)))
+         (slice (sequence 0 N) 0 N))))
+
+(cubo-dispari 5)
+; (21 23 25 27 29)
+
+(apply add (cubo-dispari 5))
+; 125
+
+(cubo-dispari 101)
+;-> (10101 10103 10105 10107 10109 10111 10113 10115 10117 10119 10121
+;->  10123 10125 10127 10129 10131 10133 10135 10137 10139 10141 10143
+;->  ...
+;->  10277 10279 10281 10283 10285 10287 10289 10291 10293 10295 10297
+;->  10299 10301)
+(apply add (cubo-dispari 101))
+;-> 1030301
+
+
+---------
+Sempre 22
+---------
+
+Scegliere un numero casuale di 3 cifre con tutte cifre diverse.
+Creare tutti i numeri di due cifre usando le cifre del numero scelto.
+Calcolare la somma di tutti questi numeri.
+Dividere la somma ottenuta per la somma delle cifre del numero scelto.
+Il risultato è sempre 22.
+
+(define (q22 a b c)
+  (letn ((n1 (int (string a b) 0 10))
+         (n2 (int (string b a) 0 10))
+         (n3 (int (string a c) 0 10))
+         (n4 (int (string c a) 0 10))
+         (n5 (int (string b c) 0 10))
+         (n6 (int (string c b) 0 10))
+         (somma (+ n1 n2 n3 n4 n5 n6)))
+  ;(println n1 { } n2 { } n3 { } n4 { } n5 { } n6)
+  (div somma (+ a b c))))
+
+(q22 1 2 3)
+;-> 22
+(q22 1 5 9)
+;-> 22
+
+Dimostrazione
+  100a + 10b + c = 
+  = (10a + b) + (10b + a) + (10a + c) + (10c + a) + (10b + c) + (10c + b) =
+  = 10(2a + 2b + 2c) + (2a + 2b + 2c) =
+  = 11(2a + 2b + 2c) =
+  = 22(a + b + c)
+
+------------------------
+Espressione sorprendente
+------------------------
+
+ 123789^2 + 561945^2 + 642864^2 − 242868^2 − 761943^2 − 323787^2 = 0
+
+Togliendo ripetutamente una cifra da destra (unità):
+  12378^2 + 56194^2 + 64286^2 − 24286^2 − 76194^2 − 32378^2 = 0
+  1237^2 + 5619^2 + 6428^2 − 2428^2 − 7619^2 − 3237^2 = 0
+  123^2 + 561^2 + 642^2 − 242^2 − 761^2 − 323^2 = 0
+  12^2 + 56^2 + 64^2 − 24^2 − 76^2 − 32^2 = 0
+  1^2 + 5^2 + 6^2 − 2^2 − 7^2 − 3^2 = 0
+
+Togliendo ripetutamente una cifra da sinistra (100mila):
+  23789^2 + 61945^2 + 42864^2 − 42868^2 − 61943^2 − 23787^2 = 0
+  3789^2 + 1945^2 + 2864^2 − 2868^2 − 1943^2 − 3787^2 = 0
+  789^2 + 945^2 + 864^2 − 868^2 − 943^2 − 787^2 = 0
+  89^2 + 45^2 + 64^2 − 68^2 − 43^2 − 87^2 = 0
+  9^2 + 5^2 + 4^2 − 8^2 − 3^2 − 7^2 = 0
+
+Togliendo ripetutamente una cifra da sinistra (100mila) e una da destra (unità):
+  2378^2 + 6194^2 + 4286^2 − 4286^2 − 6194^2 − 2378^2 = 0
+  37^2 + 19^2 + 28^2 − 28^2 − 19^2 − 37^2 = 0
+
+(define (check nums)
+  (print (nums 0) "^2 + " (nums 1) "^2 + " (nums 2) "^2 - "
+         (nums 3) "^2 - " (nums 4) "^2 - " (nums 5) "^2 = ")
+  (setq nums (map (fn(x) (* x x)) nums))
+  (println (- (+ (nums 0) (nums 1) (nums 2)) (+ (nums 3) (nums 4) (nums 5)))))
+
+(define (eq)
+  (local (nums tmp num)
+    (setq nums '(123789 561945 642864 242868 761943 323787))
+    (check nums)
+    ; Remove from the right
+    (println "Rimuove cifre da destra:")
+    (for (i 1 5)
+      (setq tmp '())
+      (dolist (el nums)
+        (setq num (int (slice (string el) 0 (- i)) 0 10))
+        (push num tmp -1))
+      ;(print tmp) (read-line)
+      (check tmp))
+    ; Remove from the left
+    (println "Rimuove cifre da sinistra:")
+    (for (i 1 5)
+      (setq tmp '())
+      (dolist (el nums)
+        (setq num (int (slice (string el) i) 0 10))
+        (push num tmp -1))
+      ;(print tmp) (read-line)
+      (check tmp))
+    ; Remove from the left and right
+    (println "Rimuove cifre da destra e sinistra:")
+    (for (i 1 2)
+      (setq tmp '())
+      (dolist (el nums)
+        (setq num (int (slice (string el) 0 (- i)) 0 10))
+        (setq num (int (slice (string num) i) 0 10))
+        (push num tmp -1))
+      ;(print tmp) (read-line)
+      (check tmp)) '>))
+
+(eq)
+;-> 123789^2 + 561945^2 + 642864^2 - 242868^2 - 761943^2 - 323787^2 = 0
+;-> Rimuove cifre da destra:
+;-> 12378^2 + 56194^2 + 64286^2 - 24286^2 - 76194^2 - 32378^2 = 0
+;-> 1237^2 + 5619^2 + 6428^2 - 2428^2 - 7619^2 - 3237^2 = 0
+;-> 123^2 + 561^2 + 642^2 - 242^2 - 761^2 - 323^2 = 0
+;-> 12^2 + 56^2 + 64^2 - 24^2 - 76^2 - 32^2 = 0
+;-> 1^2 + 5^2 + 6^2 - 2^2 - 7^2 - 3^2 = 0
+;-> Rimuove cifre da sinistra:
+;-> 23789^2 + 61945^2 + 42864^2 - 42868^2 - 61943^2 - 23787^2 = 0
+;-> 3789^2 + 1945^2 + 2864^2 - 2868^2 - 1943^2 - 3787^2 = 0
+;-> 789^2 + 945^2 + 864^2 - 868^2 - 943^2 - 787^2 = 0
+;-> 89^2 + 45^2 + 64^2 - 68^2 - 43^2 - 87^2 = 0
+;-> 9^2 + 5^2 + 4^2 - 8^2 - 3^2 - 7^2 = 0
+;-> Rimuove cifre da destra e sinistra:
+;-> 2378^2 + 6194^2 + 4286^2 - 4286^2 - 6194^2 - 2378^2 = 0
+;-> 37^2 + 19^2 + 28^2 - 28^2 - 19^2 - 37^2 = 0
+
 ============================================================================
 
