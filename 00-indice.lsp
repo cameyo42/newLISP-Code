@@ -3845,6 +3845,9 @@ NOTE LIBERE 40
   Cubi come somma di numeri dispari consecutivi
   Sempre 22
   Espressione sorprendente
+  Punto interno ad un rettangolo
+  Sacchetti e palline
+  Somma delle cifre dei numeri naturali
 
 PROBLEMI SUI DADI
 =================

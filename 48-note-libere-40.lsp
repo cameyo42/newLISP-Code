@@ -7026,5 +7026,244 @@ Togliendo ripetutamente una cifra da sinistra (100mila) e una da destra (unità)
 ;-> 2378^2 + 6194^2 + 4286^2 - 4286^2 - 6194^2 - 2378^2 = 0
 ;-> 37^2 + 19^2 + 28^2 - 28^2 - 19^2 - 37^2 = 0
 
+
+------------------------------
+Punto interno ad un rettangolo
+------------------------------
+
+Nella figura seguente abbiamo un rettangolo e un punto M al suo interno.
+
+  A                    D
+   +------------------+
+   |                  | 
+   |  .               |
+   |  M               |
+   |                  |
+   +------------------+
+  B                    C
+
+Che relazione esiste tra i segmenti che uniscono i vertici del rettangolo con il punto M (AM, BM, CM e DM) ?
+
+Vedi figura "point-in-rect.jpg" nella cartella "data".
+
+Applichiamo il teorema di Pitagora a ciascuno dei quattro segmenti iniziali:
+
+  a^2 = x^2 + u^2,
+  b^2 = y^2 + v^2,
+  c^2 = x^2 + v^2
+  d^2 = y^2 + u^2.
+
+Una rapida analisi ci mostra che, dato che:
+
+  a^2 + b^2 = (x^2 + u^2) + (y^2 + v^2)
+e
+  c^2 + d^2 = (x^2 + v^2) + (y^2 + u^2),
+
+risulta evidente che:
+
+  a^2 + b^2 = c^2 + d^2.
+
+
+-------------------
+Sacchetti e palline
+-------------------
+
+Ci sono due sacchetti identici.
+Il sacchetto A contiene 2 palline bianche e 3 palline nere.
+Il sacchetto B contiene 3 palline bianche e 4 palline nere.
+Viene scelto un sacchetto a caso e da esso viene estratta una pallina.
+La pallina estratta è bianca.
+Qual è la probabilità che il sacchetto scelto sia il sacchetto A?
+
+(define (simula iter)
+  (local (out s0 s1 i s res)
+    (setq out '(0 0))
+    (setq s0 '(b b n n n))     ; sacchetto A
+    (setq s1 '(b b b n n n n)) ; sacchetto B
+    (setq i 1)
+    (while (< i iter)
+      ; selezione casuale di un sacchetto
+      (setq s (rand 2))
+      ; selezione di una pallina dal sacchetto scelto
+      (if (= s 0)
+          (setq res (s0 (rand 5)))
+          ;else
+          (setq res (s1 (rand 7))))
+      ; se la pallina scelta è bianca...
+      (when (= res 'b)
+        ; aggiorna la frequenza del sacchetto corrispondente
+        (++ (out s))
+        ; passa alla prossima selezione del sacchetto
+        (++ i)))
+    (div (out 0) iter)))
+
+(simula 1e7)
+;-> 0.4828567
+
+(div 14 29)
+;-> 0.4827586206896552
+
+Dimostrazione
+Nella sacchetto A ci sono 5 palline, nella sacchetto B ce ne sono 7.
+Dato che il prodotto del numero di palline è 5x7 = 35, immaginiamo di aver estratto 35 palline da ciascuna delle due borse.
+Dalla sacchetto A, una pallina bianca verrà estratta 2 volte su 5, ovvero 14 volte su 35 tentativi.
+Dalla sacchetto B, una pallina bianca verrà estratta 3 volte su 7, ovvero 15 volte su 35 tentativi.
+In totale, una pallina bianca verrà estratta 14 + 15 = 29 volte.
+Pertanto, la probabilità che essa sia stata estratta dalla sacchetto A è pari a 14/29.
+
+
+-------------------------------------
+Somma delle cifre dei numeri naturali
+-------------------------------------
+
+Sommare tutte le cifre dei numeri da 1 a 1000000.
+
+Metodo 1 (brute-force)
+----------------------
+(define (digit-sum num)
+"Calculate the sum of the digits of an integer"
+  (let (out 0)
+    (while (!= num 0)
+      (setq out (+ out (% num 10)))
+      (setq num (/ num 10)))
+    out))
+
+(define (calc1 N)
+  (let (somma 0)
+    (for (num 1 N)
+      (++ somma (digit-sum num)))))
+
+(calc1 1e6)
+;-> 27000001
+
+Metodo 2 (smart)
+----------------
+Calcoliamo la somma delle cifre delle seguenti coppie di numeri:
+
+  Num1      Num2        Somma cifre
+  ---------------------------------
+  0         999999      54
+  1         999998      54
+  2         999997      54
+  3         999996      54
+  ...                   54
+  999996    3           54
+  999997    2           54
+  999998    1           54
+  999999    0           54
+
+Poiché ogni coppia di numeri ha una somma delle cifre pari a 54, il milione di coppie ha una somma delle cifre pari a
+54 x 1000000.
+Le due colonne contengono gli stessi numeri, pertanto la somma delle cifre in una colonna è pari a 27 x 1.000.000.
+A questo valore va aggiunta la cifra 1 del numero 1000000.
+
+(define (calc2)
+  (+ (* 27 1000000) 1))
+
+(calc2)
+;-> 27000001
+
+Comunque questo metodo funziona soltanto per numeri che sono potenze di 10.
+
+Metodo 3 (posizioni decimali)
+-----------------------------
+Possiamo generalizzare il calcolo senza dover esaminare tutti i numeri con un metodo basato sulle posizioni decimali.
+Consideriamo tutti i numeri da 0 a N-1.
+Per ogni posizione decimale (unità, decine, centinaia...), calcoliamo quanto contribuisce quella posizione alla somma complessiva.
+Indichiamo con p il peso della posizione:
+  unità: 1
+  decine: 10
+  centinaia: 100
+  migliaia: 1000
+Per ogni posizione, dividiamo N per 10*p:
+  q = numero di cicli decimali completi;
+  r = parte residua.
+Ogni ciclo completo contribuisce con:
+ 45*p 
+perché le cifre da 0 a 9 compaiono ciascuna esattamente p volte.
+Per la parte residua poniamo:
+
+  a = r div p 
+  b = r mod p 
+
+Il contributo residuo è:
+
+     a*(a-1)
+  p*--------- + ab
+        2
+
+Quindi il contributo totale della posizione è:
+
+                     a*(a-1) 
+  C(p) = 45*p*q + p*---------
+                        2
+
+Ripetiamo il calcolo per tutte le posizioni e infine aggiungiamo la somma delle cifre di N.
+
+(define (calc3 N)
+  (let ((p 1) (tot 0) (q 0) (r 0) (a 0) (b 0))
+    ; Calcola il contributo di ogni posizione decimale
+    (while (< p N)
+      ; Numero di cicli completi e parte residua
+      (setq q (/ N (* 10 p)))
+      (setq r (% N (* 10 p)))
+      ; Scomposizione della parte residua
+      (setq a (/ r p))
+      (setq b (% r p))
+      ; Contributo della posizione
+      (setq tot (+ tot
+        (* 45 p q)
+        (* p (/ (* a (- a 1)) 2))
+        (* a b)))
+      ; Passa alla posizione decimale successiva
+      (setq p (* p 10)))
+    ; Aggiunge le cifre di N
+    (+ tot (digit-sum N))))
+
+Proviamo:
+
+(calc1 1000000)
+;-> 27000001
+(calc3 1000000)
+;-> 27000001
+
+(calc1 99)
+;-> 900
+(calc3 99)
+;-> 900
+
+(calc1 98)
+;-> 882
+(calc3 98)
+;-> 882
+
+(calc1 100)
+;-> 901
+(calc3 100)
+;-> 901
+
+(calc1 999)
+;-> 13500
+(calc3 999)
+;-> 13500
+
+(calc1 1000)
+;-> 13501
+(calc3 1000)
+;-> 13501
+
+Il metodo è particolarmente efficiente perché il numero di iterazioni dipende dal numero di cifre di N, non dal valore di N.
+
+  +-------------+------------+
+  | N           | Iterazioni |
+  +-------------+------------+
+  | 100         | 2          |
+  | 1000        | 3          |
+  | 1000000     | 6          |
+  | 1000000000  | 9          |
+  +-------------+------------+
+
+Quindi la complessità è O(log10(N)).
+
 ============================================================================
 
