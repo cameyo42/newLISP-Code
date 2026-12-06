@@ -3848,6 +3848,7 @@ NOTE LIBERE 40
   Punto interno ad un rettangolo
   Sacchetti e palline
   Somma delle cifre dei numeri naturali
+  Aritmagoni
 
 PROBLEMI SUI DADI
 =================

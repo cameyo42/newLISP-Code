@@ -7048,18 +7048,18 @@ Vedi figura "point-in-rect.jpg" nella cartella "data".
 
 Applichiamo il teorema di Pitagora a ciascuno dei quattro segmenti iniziali:
 
-  a^2 = x^2 + u^2,
-  b^2 = y^2 + v^2,
+  a^2 = x^2 + u^2
+  b^2 = y^2 + v^2
   c^2 = x^2 + v^2
-  d^2 = y^2 + u^2.
+  d^2 = y^2 + u^2
 
-Una rapida analisi ci mostra che, dato che:
+Una rapida analisi ci mostra che:
 
   a^2 + b^2 = (x^2 + u^2) + (y^2 + v^2)
 e
   c^2 + d^2 = (x^2 + v^2) + (y^2 + u^2),
 
-risulta evidente che:
+quindi risulta che:
 
   a^2 + b^2 = c^2 + d^2.
 
@@ -7264,6 +7264,197 @@ Il metodo è particolarmente efficiente perché il numero di iterazioni dipende 
   +-------------+------------+
 
 Quindi la complessità è O(log10(N)).
+
+
+----------
+Aritmagoni
+----------
+
+Aritmagono: figura a forma di poligono in cui, in corrispondenza di ogni vertice, è presente un numero racchiuso in un cerchio, mentre su ogni lato si trova un numero racchiuso in un riquadro.
+Questo numero riquadrato è pari alla somma dei due numeri cerchiati (addendi) situati alle estremità del lato stesso.
+Gli addendi (i numeri cerchiati) devono essere tutti maggiori di 0.
+
+Esempio:
+
+  Addendo (vertice)     Somma (lato)
+      Cerchio             Quadrato
+       /----\              +----+
+       |    |              |    |
+       \----/              +----+
+
+Aritmagono quadrato/rettangolo (4 vertici (a,c,e,g) e 4 lati (b,d,f,h)):
+
+      a           b           c
+    /----\      +----+      /----\
+    |    |------| 25 |------|    |
+    \----/      +----+      \----/
+      |                       |
+      |                       |
+    +----+                  +----+
+  h | 18 |                  | 20 | d
+    +----+                  +----+
+      |                       |
+      |                       |
+    /----\      +----+      /----\
+    |    |------| 13 |------|    |
+    \----/      +----+      \----/
+      g           f           e
+
+  a + c = b = 25
+  a + g = h = 18
+  c + e = d = 20
+  g + e = f = 13
+
+Una possibile soluzione: g = 6, e = 7, c = 13, a = 12
+
+; Funzione che crea un aritmagono
+; vertex: numero di vertici del poligono
+; max-val: valore massimo per gli addendi
+; Restituisce una lista con due elementi:
+; 1) aritmagono completo
+; 2) aritmagono senza addendi (quiz)
+(define (make vertex max-val)
+  (local (addendi somme arit quiz)
+    ; creazione degli addendi (uno per ogni vertice)
+    (setq addendi (map (curry + 1) (rand max-val vertex)))
+    ;(println addendi)
+    ; creazione delle somme (una per ogni lato)
+    (setq somme '())
+    (for (i 0 (- vertex 2))
+      (push (+ (addendi i) (addendi (+ i 1))) somme -1))
+    ; aggiunge l'ultima somma (ultimo addendo + primo addendo))
+    (push (+ (addendi -1) (addendi 0)) somme -1)
+    ;(println somme)
+    ; creazione dell'aritmagono (lista di addendi e somme alternati)
+    (setq arit (flat (transpose (list addendi somme))))
+    (setq quiz (flat (transpose (list (dup '+ vertex) somme))))
+    (list arit quiz)))
+
+Proviamo:
+
+(setq a1 (make 4 10))
+;-> ((10 18 8 12 4 6 2 12) (+ 18 + 12 + 6 + 12))
+
+(setq a2 (make 3 10))
+;-> ((7 12 5 6 1 8) (+ 12 + 6 + 8))
+
+(setq a3 (make 10 50))
+;-> ((35 61 26 34 8 56 48 56 8 54 46 81 35 51 16 38 22 26 4 39)
+;->  (+ 61 + 34 + 56 + 56 + 54 + 81 + 51 + 38 + 26 + 39))
+
+; Funzione che risolve un quiz aritmagono
+; Input:  
+; quiz = quiz aritmagono (es: '(+ 25 + 20 + 13 + 18))
+; show = true o nil (true mostra tutte le soluzioni costruite)
+; Output: lista delle soluzioni (es. '((6 25 19 20 1 13 12 18) ...))
+(define (solve quiz show)
+  (local (sol somme max-val cur-sol cur-add)
+    ; lista delle soluzioni
+    (setq sol '())
+    ; lista delle somme
+    (setq somme (filter integer? quiz))
+    (setq max-val (apply max somme))
+    ; Ciclo che costruisce le possibili soluzioni... 
+    ; (da 1 al valore massimo delle somme)
+    (for (k 1 max-val)
+      ; addendo corrente
+      (setq cur-add k)
+      (setq cur-sol (list cur-add))
+      ; ciclo per ogni somma...
+      (dolist (el somme)
+        ; inserisce la somma in cur-sol
+        (push el cur-sol -1)
+        ; inserisce il relativo addendo in cur-sol
+        (push (- el cur-add) cur-sol -1)
+        ; addendo corrente
+        (setq cur-add (- el cur-add)))
+      (if show (println cur-sol))
+      ; la soluzione corrente è valida solo se:
+      ; 1) tutti i numeri sono maggiori di 0
+      ; 2) il primo e l'ultimo numero di cur-sol sono uguali
+      (when (and (for-all (fn(x) (> x 0)) cur-sol)
+                 (= (cur-sol 0) (cur-sol -1)))
+            ; l'ultimo addendo serve solo per verificare
+            ; la validità della soluzione corrente
+            (pop cur-sol -1)
+            (push cur-sol sol -1)))
+    sol))
+
+Proviamo:
+
+(setq a '(+ 25 + 20 + 13 + 18))
+(solve a true)
+;-> (1 25 24 20 -4 13 17 18 1)
+;-> (2 25 23 20 -3 13 16 18 2)
+;-> ...
+;-> (24 25 1 20 19 13 -6 18 24)
+;-> (25 25 0 20 20 13 -7 18 25)
+;-> ((6 25 19 20 1 13 12 18)
+;->  (7 25 18 20 2 13 11 18)
+;->  (8 25 17 20 3 13 10 18)
+;->  (9 25 16 20 4 13 9 18)
+;->  (10 25 15 20 5 13 8 18)
+;->  (11 25 14 20 6 13 7 18)
+;->  (12 25 13 20 7 13 6 18)
+;->  (13 25 12 20 8 13 5 18)
+;->  (14 25 11 20 9 13 4 18)
+;->  (15 25 10 20 10 13 3 18)
+;->  (16 25 9 20 11 13 2 18)
+;->  (17 25 8 20 12 13 1 18))
+
+(solve (a1 1))
+;-> ((7 18 11 12 1 6 5 12) (8 18 10 12 2 6 4 12) (9 18 9 12 3 6 3 12)
+;->  (10 18 8 12 4 6 2 12) (11 18 7 12 5 6 1 12))
+
+(solve (a2 1))
+;-> ((7 12 5 6 1 8))
+
+(solve (a3 1))
+;-> ((28 61 33 34 1 56 55 56 1 54 53 81 28 51 23 38 15 26 11 39)
+;->  (29 61 32 34 2 56 54 56 2 54 52 81 29 51 22 38 16 26 10 39)
+;->  (30 61 31 34 3 56 53 56 3 54 51 81 30 51 21 38 17 26 9 39)
+;->  (31 61 30 34 4 56 52 56 4 54 50 81 31 51 20 38 18 26 8 39)
+;->  (32 61 29 34 5 56 51 56 5 54 49 81 32 51 19 38 19 26 7 39)
+;->  (33 61 28 34 6 56 50 56 6 54 48 81 33 51 18 38 20 26 6 39)
+;->  (34 61 27 34 7 56 49 56 7 54 47 81 34 51 17 38 21 26 5 39)
+;->  (35 61 26 34 8 56 48 56 8 54 46 81 35 51 16 38 22 26 4 39)
+;->  (36 61 25 34 9 56 47 56 9 54 45 81 36 51 15 38 23 26 3 39)
+;->  (37 61 24 34 10 56 46 56 10 54 44 81 37 51 14 38 24 26 2 39)
+;->  (38 61 23 34 11 56 45 56 11 54 43 81 38 51 13 38 25 26 1 39))
+
+(setq a4 (make 3 30))
+;-> ((1 29 28 37 9 10) (+ 29 + 37 + 10))
+(solve (a4 1))
+;-> ((1 29 28 37 9 10))
+
+Comunque non tutti gli aritmagoni sono risolvibili se scegliamo le somme in modo casuale.
+Per esempio l'aritmagono (+ 30 + 38 + 22 + 10) non ha soluzioni:
+
+(setq b '(+ 30 + 38 + 22 + 10))
+(solve b)
+;-> ()
+
+; Funzione che verifica la correttezza di un aritmagono
+; Input: arit (es: '(15 25 10 20 10 13 3 18))
+(define (check arit)
+  ; copia il primo addendo alla fine dell'aritmagono
+  (push (arit 0) arit -1)
+  (setq len (length arit))
+  (setq error nil)
+  (for (i 1 (- len 1) 2 error)
+    (if (!= (arit i) (+ (arit (- i 1)) (arit (+ i 1))))
+        (setq error true)))
+  (not error))
+
+Proviamo:
+
+(setq s '(6 25 19 20 1 13 12 18))
+(check s)
+;-> true
+
+(setq s '(5 25 19 20 1 13 12 18))
+(check s)
+;-> nil
 
 ============================================================================
 

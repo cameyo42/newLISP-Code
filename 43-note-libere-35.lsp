@@ -8632,6 +8632,99 @@ Proviamo:
 (time (max-list-all test) 1e3)
 ;-> 411.653
 
+Possiamo generalizzare le due funzioni 'min-list' e 'max-list' per liste con sottoliste annidate e con la stessa struttura (qualunque)
+
+(define (min-list lst idx)
+  (let ( (min-val (lst (append '(0) idx))) (min-el (lst 0)) )
+    ;(println min-el { } min-val)
+    (dolist (el lst)
+      (if (< (el idx) min-val)
+          (setq min-el el min-val (el idx))))
+    min-el))
+
+(define (max-list lst idx)
+  (let ( (max-val (lst (append '(0) idx))) (max-el (lst 0)) )
+    ;(println max-el { } max-val)
+    (dolist (el lst)
+      (if (> (el idx) max-val)
+          (setq max-el el max-val (el idx))))
+    max-el))
+
+Proviamo:
+
+(setq a '((1 2 (3) 4) (4 3 (2) 1) (9 1 (-2) 2)))
+(min-list a '(2 0))
+;-> (9 1 (-2) 2)
+(max-list a '(2 0))
+;-> (1 2 (3) 4)
+
+(setq b '((12 5 (1 1 (3)) -6) (3 6 (-1 2 (-2)) 21) (9 -3 (3 2 (1)) 42)))
+(min-list b '(2 1))
+;-> (12 5 (1 1 (3)) -6)
+(min-list b '(2 2 0))
+;-> (3 6 (-1 2 (-2)) 21)
+(min-list b '(2 2))
+;-> (3 6 (-1 2 (-2)) 21)
+
+(min-list '((1) (1) (3) (4) (-1) (3)) '(0))
+;-> (-1)
+(max-list '((1) (1) (3) (4) (-1) (3)) '(0))
+;-> (4)
+
+Possiamo generalizzare le due funzioni 'min-list-all' e 'max-list-all' per liste di qualunque tipo:
+
+(define (min-list-all lst)
+  (local (min-val min-el cur-val)
+    (if (atom? (lst 0))
+        (setq min-val (lst 0))
+        ;else
+        (setq min-val (apply min (flat (lst 0)))))
+    (setq min-el (lst 0))
+    (dolist (el lst)
+      (if (atom? el)
+          (setq cur-val el)
+          ;else
+          (setq cur-val (apply min (flat el))))
+      (when (< cur-val min-val)
+        (setq min-val cur-val)
+        (setq min-el el)))
+    min-el))
+
+(define (max-list-all lst)
+  (local (max-val max-el cur-val)
+    (if (atom? (lst 0))
+        (setq max-val (lst 0))
+        ;else
+        (setq max-val (apply max (flat (lst 0)))))
+    (setq max-el (lst 0))
+    (dolist (el lst)
+      (if (atom? el)
+          (setq cur-val el)
+          ;else
+          (setq cur-val (apply max (flat el))))
+      (when (> cur-val max-val)
+        (setq max-val cur-val)
+        (setq max-el el)))
+    max-el))
+
+(setq a '((1 2 (3) 4) (4 3 (2) 1) (9 1 (-2) 2)))
+(min-list-all a)
+;-> (9 1 (-2) 2)
+(max-list-all a)
+;-> (9 1 (-2) 2)
+
+(setq b '((12 5 (1 1 (3)) -6) (3 6 (-1 2 (-2)) 21) (9 -3 (3 2 (1)) 42)))
+(min-list-all b)
+;-> (12 5 (1 1 (3)) -6)
+(max-list-all b)
+;-> (9 -3 (3 2 (1)) 42)
+
+(setq L '(1 2 (3)))
+(min-list-all L)
+;-> 1
+(max-list-all L)
+;-> (3)
+
 
 ---------
 Da 1 a 99
