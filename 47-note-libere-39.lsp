@@ -1424,7 +1424,7 @@ Si dice che due eventi A e B sono statisticamente indipendenti se e solo se:
 
   P(A and B) = P(A)P(B)
 
-Intuitivamente, e' chiaro che se A e B sono eventi indipendenti, allora A e not(B) (la negazione di B) devono essere anch'essi indipendenti.
+Intuitivamente, è chiaro che se A e B sono eventi indipendenti, allora A e not(B) (la negazione di B) devono essere anch'essi indipendenti.
 
 Partendo da:
 

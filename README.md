@@ -5,9 +5,10 @@ MIT-0 License
 Problem Solving e Matematica ricreativa con newLISP  
 (...lavori in corso...)  
 
-More than 4200 topics:  
+More than 4300 topics:  
 - Tutorial and tricks  
 - Algorithms (basic and advanced)  
+- Data structure (list, array, stack, queue, hash-map, tree, graph, ...)  
 - Project Euler  
 - Rosetta Code  
 - Programming interview questions  
@@ -21,10 +22,10 @@ More than 4200 topics:
 - OEIS sequences  
 - Games  
 - Puzzles  
-- Library for recreational mathematics (more than 400 functions)  
+- Library for recreational mathematics (420 functions)  
 
 ----
-Files (Topics)  
+List of Files (Topics):  
 
 00) Indice
 01) newLISP in generale (65)
@@ -74,7 +75,7 @@ Files (Topics)
 45) Note libere 37 (80)
 46) Note libere 38 (80)
 47) Note libere 39 (80)
-48) Note libere 40 (73)
+48) Note libere 40 (79)
 96) Problemi sui dadi (80)
 97) Appendici (34)
 98) Bibliografia

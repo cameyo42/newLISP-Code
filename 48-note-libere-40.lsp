@@ -207,24 +207,24 @@ Quindi, se A non è Imprevedibile, l'Imprevedibile deve necessariamente essere i
 5) Riassunto dell'intera strategia
 ----------------------------------
 DOMANDA 1
-A: "B e' Imprevedibile?"
+A: "B è Imprevedibile?"
 
         |
         v
 
-Se A e' Imprevedibile:
+Se A è Imprevedibile:
     B e C sono entrambi non Imprevedibili.
     Scegli B.
 
-Se A non e' Imprevedibile:
-    ja     -> B e' Imprevedibile -> scegli C
-    non-ja -> B non e' Imprevedibile -> scegli B
+Se A non è Imprevedibile:
+    ja     -> B è Imprevedibile -> scegli C
+    non-ja -> B non è Imprevedibile -> scegli B
 
         |
         v
 
 Abbiamo sicuramente un oracolo X
-che non e' Imprevedibile.
+che non è Imprevedibile.
 
 DOMANDA 2
 X: "Sei Verace?"
@@ -233,11 +233,11 @@ X: "Sei Verace?"
     non-ja -> X = Mendace
 
 DOMANDA 3
-X: "A e' Imprevedibile?"
+X: "A è Imprevedibile?"
 
     ja     -> A = Imprevedibile
-    non-ja -> A non e' Imprevedibile
-              -> l'Imprevedibile e' il terzo oracolo
+    non-ja -> A non è Imprevedibile
+              -> l'Imprevedibile è il terzo oracolo
 
 A questo punto le identità di tutti e tre sono determinate.
 
@@ -528,7 +528,7 @@ Il confronto procede implicitamente da sinistra verso destra:
 2 < 3
 quindi la seconda sequenza è maggiore.
 
-7) Perche' funziona per tutte le combinazioni
+7) Perchè funziona per tutte le combinazioni
 Il punto forte dell'algoritmo è che non bisogna scrivere una regola particolare per confrontare i kicker di ogni combinazione.
 La stessa procedura funziona automaticamente:
   Coppia: coppia + 3 kicker
@@ -3802,7 +3802,7 @@ I dadi di Sicherman sono l'unica coppia di dadi con sei facce e numeri interi po
 
 Vediamo come sono stati si trovano A(x) e B(x).
 
-Un dado normale e' rappresentato da: x + x^2 + x^3 + x^4 + x^5 + x^6
+Un dado normale è rappresentato da: x + x^2 + x^3 + x^4 + x^5 + x^6
 Quando sommiamo due dadi, i polinomi si moltiplicano. Quindi:
   P(x) = (x + x^2 + x^3 + x^4 + x^5 + x^6)^2
 Raccogliendo x:
@@ -3853,7 +3853,7 @@ Facendo il prodotto si ottiene:
   B(x) = x + x^3 + x^4 + x^5 + x^6 + x^8
 e quindi il secondo dado è:
   1, 3, 4, 5, 6, 8
-La verifica e' immediata:
+La verifica è immediata:
   A(x) B(x) =
   [x (x + 1)(x^2 + x + 1)]
   [x (x + 1)(x^2 + x + 1)(x^2 - x + 1)^2]
@@ -6220,7 +6220,7 @@ Definiamo le somme parziali:
   X_i = r1 + ... + r_i    (0 <= i <= n)
   Y_j = b1 + ... + b_j    (0 <= j <= n)
   con X_0 = Y_0 = 0.
-Entrambe le successioni sono strettamente crescenti, perche' ogni dado vale almeno 1.
+Entrambe le successioni sono strettamente crescenti, perchè ogni dado vale almeno 1.
 
 Caso 1: R = B
 Basta prendere tutti i dadi rossi e tutti i dadi blu: le loro somme sono uguali.
@@ -6228,10 +6228,10 @@ Basta prendere tutti i dadi rossi e tutti i dadi blu: le loro somme sono uguali.
 Caso 2: R < B
 Per ogni i = 0,1,...,n, sia j(i) il piu' grande indice j tale che:
   Y_j <= X_i
-Questo indice esiste perche' Y_0 = 0 <= X_i.
+Questo indice esiste perchè Y_0 = 0 <= X_i.
 Poniamo:
   f(i) = X_i - Y_j(i) >= 0
-Poiche' X_i <= R < B = Y_n, si ha necessariamente:
+Poichè X_i <= R < B = Y_n, si ha necessariamente:
   j(i) < n
 Per la massimalita' di j(i) vale quindi:
   Y_(j(i)+1) > X_i
@@ -6247,9 +6247,9 @@ Sviluppando l'uguaglianza:
   X_i - Y_j(i) = X_i' - Y_j(i')
 da cui:
   X_i' - X_i = Y_j(i') - Y_j(i)
-Il membro sinistro e':
+Il membro sinistro è:
   r_(i+1) + ... + r_i'
-ed e' strettamente positivo, perche' i' > i.
+ed è strettamente positivo, perchè i' > i.
 Di conseguenza anche:
   Y_j(i') - Y_j(i) > 0
 e quindi:
@@ -6259,21 +6259,21 @@ Abbiamo dunque trovato due sottoinsiemi non vuoti:
 le cui somme sono uguali.
 Questo conclude la dimostrazione.
 
-Il passaggio decisivo e' la costruzione della funzione:
+Il passaggio decisivo è la costruzione della funzione:
   f(i) = X_i - Y_j(i)
 Questa funzione trasforma il problema in un'applicazione immediata del principio dei cassetti.
 
 Punti essenziali:
-1) Esistenza di j(i): e' garantita da Y_0 = 0 <= X_i.
-2) Limite superiore di j(i): poiche' X_i <= R < B = Y_n, necessariamente j(i) < n.
+1) Esistenza di j(i): è garantita da Y_0 = 0 <= X_i.
+2) Limite superiore di j(i): poichè X_i <= R < B = Y_n, necessariamente j(i) < n.
 3) Intervallo dei valori di f: dalla massimalita' di j(i) otteniamo:
    0 <= f(i) < b_(j(i)+1) <= n
    Essendo f(i) intero, appartiene a {0,1,...,n-1}.
 4) Principio dei cassetti: abbiamo n+1 valori di f e soltanto n valori possibili. Quindi almeno due devono coincidere.
 5) Non vacuita' dei sottoinsiemi: l'uguaglianza delle differenze, insieme a i < i', garantisce che anche j(i) < j(i').
 
-Il punto piu' interessante e' che non occorre confrontare tutte le 2^n - 1 somme dei sottoinsiemi: e' sufficiente considerare soltanto n+1 somme parziali per ciascun colore.
-Inoltre, la dimostrazione e' costruttiva: una volta individuati due indici i,i' con lo stesso valore di f, i due sottoinsiemi cercati sono immediatamente determinati.
+Il punto piu' interessante è che non occorre confrontare tutte le 2^n - 1 somme dei sottoinsiemi: è sufficiente considerare soltanto n+1 somme parziali per ciascun colore.
+Inoltre, la dimostrazione è costruttiva: una volta individuati due indici i,i' con lo stesso valore di f, i due sottoinsiemi cercati sono immediatamente determinati.
 L'idea fondamentale consiste nel confrontare progressivamente le somme parziali rosse con quelle blu, misurando ogni volta lo scarto rispetto alla piu' grande somma blu che non supera quella rossa.
 Lo scarto puo' assumere soltanto n valori, mentre le somme rosse considerate sono n+1: da qui nasce necessariamente l'uguaglianza cercata.
 
@@ -7604,13 +7604,12 @@ Riga 5:
 ;-> (1 4)  (1 12)  (1 12)  (1 4)
 ;-> (1 5)  (1 20)  (1 30)  (1 20)  (1 5)
 ;-> (1 6)  (1 30)  (1 60)  (1 60)  (1 30)  (1 6)
-```
 
 Vediamo come vengono impostati gli indici m e n della piramide e come si dimostra la formula a(m,n).
 La formula si dimostra osservando che la piramide ha una struttura simile al triangolo di Pascal, con le somme al posto delle combinazioni e con una proprieta' particolare: tutti i valori sono frazioni unitarie.
 Vediamo prima come si definiscono gli indici e poi come si ricava la formula.
 
-1. Come si impostano gli indici m e n
+1) Come si impostano gli indici m e n
 -------------------------------------
 La piramide ha questa disposizione:
 
@@ -7652,7 +7651,7 @@ Ai bordi della piramide abbiamo invece:
 
 Queste sono le condizioni iniziali del problema.
 
-2. Ricaviamo la formula
+2) Ricaviamo la formula
 -----------------------
 La formula che vogliamo dimostrare è:
 
@@ -7746,6 +7745,495 @@ tra i blocchi sottostanti.
 Nel codice:
     (a j (- i j -1))
 è corretto: identifica proprio il blocco in posizione j della riga i.
+
+
+-------------------------------------------
+Area dei triangoli interni ad un rettangolo
+-------------------------------------------
+
+Nella figura seguente abbiamo un rettangolo e un punto M al suo interno.
+
+  A                    D
+   +------------------+
+   |                  |
+   |   .              |
+   |   M              |
+   |                  |
+   +------------------+
+  B                    C
+
+La larghezza del rettangolo (AD e BC) vale x.
+L'altezza del rettangolo (AB e DC) vale y.
+Il vertice B del rettangolo si trova al punto (0,0) del piano cartesiano.
+Il punto M si trova alle coordinate (x1,y1).
+Trovare l'area dei quattro triangoli: AMB, AMD, BMC e CMD.
+
+Poichè il vertice B si trova nell'origine (0,0), le coordinate
+dei quattro vertici sono:
+
+  A = (0,y)
+  B = (0,0)
+  C = (x,0)
+  D = (x,y)
+
+Il punto interno M ha coordinate (x1,y1).
+
+L'area di un triangolo con base b e altezza h è:
+
+  Area = (b * h) / 2
+
+1) Triangolo AMB
+----------------
+La base AB misura y e la distanza di M dalla retta AB è x1.
+
+  AMB = (x1 * y) / 2
+
+2) Triangolo AMD
+----------------
+La base AD misura x e la distanza di M dalla retta AD è y-y1.
+
+  AMD = (x * (y-y1)) / 2
+
+3) Triangolo BMC
+----------------
+La base BC misura x e la distanza di M dalla retta BC è y1.
+
+  BMC = (x * y1) / 2
+
+4) Triangolo CMD
+----------------
+La base DC misura y e la distanza di M dalla retta DC è x-x1.
+
+  CMD = ((x-x1) * y) / 2
+
+Verifica
+--------
+La somma delle aree dei quattro triangoli deve essere uguale all'area del rettangolo:
+
+  AMB + AMD + BMC + CMD = x * y
+
+Sostituendo:
+
+  (x1*y)/2 + (x*(y-y1))/2 + (x*y1)/2 + ((x-x1)*y)/2
+
+Raccogliendo:
+
+  = (x*y)/2 + (x*y)/2
+
+  = x*y
+
+La verifica è quindi soddisfatta.
+
+Considerando sempre la stessa figura (rettangolo con punto interno) supponiamo di conoscere soltanto il valore dell'area di tre triangoli. 
+Come calcolare l'area del quarto triangolo?
+Esempio: 
+Date le aree AMD = 25, CMD = 28, BMC = 15, quanto vale l'area di AMB?
+
+  A                    D
+   +------------------+
+   |                  |
+   |   .              |
+   |   M              |
+   |                  |
+   +------------------+
+  B                    C
+
+Vedi figura "area-tri-in-rect.jpg" nella cartella "data".
+
+Tracciamo un segmento che passa per M ed è parallelo ai lati AD e BC.
+Il segmento interseca il lato AB in un punto E e il lato CD in un punto F.
+L'area del rettangolo EFCB vale il doppio dell'area del triangolo BMC:
+  area(EFCB) = 2*15 = 30
+L'area del rettangolo EFDA vale il doppio dell'area del triangolo AMD:
+  area(EFDA) = 2*25 = 50
+Quindi l'area totale del rettangolo vale:
+
+   area(ABCD) = area(EFCB) + area(EFDA) = 30 + 50 = 80
+
+Adesso possiamo calcolare l'area del triangolo AMB che vale:
+
+   area(AMB) = area(ABCD) - area(BMC) - area(CMD) - area(AMD) =
+             = 80 - 15 - 28 - 25 = 12
+
+
+---------------------
+La sequenza Screaming
+---------------------
+
+La sequenza screaming è costruita con tutti i numeri decimali che in esadecimale hanno una rappresentazione costituita soltanto dalla lettera A.
+
+Esempio:
+A, AA, AAA, AAAA, ecc...
+
+Sequenza OEIS A325911:
+Screaming numbers in base 16: numbers whose hexadecimal representation is AAAAAAA...
+  10, 170, 2730, 43690, 699050, 11184810, 178956970, 2863311530,
+  45812984490, 733007751850, 11728124029610, 187649984473770,
+  3002399751580330, 48038396025285290, 768614336404564650,
+  12297829382473034410, 196765270119568550570, 3148244321913096809130, ...
+
+Invece di convertire ogni numero naturale in esadecimale e vedere se la sua rappresentazione contiene solo lettere A, possiamo osservare che ogni numero esadecimale con sole letttere soddisfa la formula:
+
+  a(n) = Sum[i=0,n]10*16^(i)
+
+oppure la formula:
+
+  a(n) = 10 * ((16^n - 1) / 15)
+
+Dimostrazione della formula: a(n) = 10*((16^(n-1))/15)
+Vogliamo dimostrare che il numero decimale la cui rappresentazione
+esadecimale contiene esclusivamente la lettera A ripetuta n volte
+è dato da:
+
+    a(n) = 10 * ((16^n - 1) / 15)
+
+1) Rappresentazione esadecimale
+--------------------------------
+In base 16, ogni cifra ha un valore compreso tra 0 e 15.
+La cifra esadecimale A corrisponde al valore decimale 10.
+Pertanto, il numero esadecimale composto da n cifre A può essere scritto come:
+
+    (AAA...A) base 16
+
+Applicando la regola di conversione da base 16 a base 10,
+otteniamo:
+
+    a(n) = 10*16^(n-1) + 10*16^(n-2) + ... + 10*16^1 + 10*16^0
+
+Raccogliendo il fattore 10:
+
+    a(n) = 10 * (16^(n-1) + 16^(n-2) + ... + 16 + 1)
+
+2) Applicazione della serie geometrica
+---------------------------------------
+La somma tra parentesi è una serie geometrica finita:
+
+    S = 1 + 16 + 16^2 + ... + 16^(n-1)
+
+Ricordiamo la formula della somma dei primi n termini di una
+progressione geometrica:
+
+    S = (q^n - 1) / (q - 1)
+
+dove q è la ragione della progressione.
+Nel nostro caso q = 16, quindi:
+
+    S = (16^n - 1) / (16 - 1)
+    S = (16^n - 1) / 15
+
+3) Formula finale
+------------------
+
+Sostituendo nella precedente espressione:
+
+    a(n) = 10 * ((16^n - 1) / 15)
+
+Quindi la formula cercata è:
+
+    a(n) = 10 * ((16^n - 1) / 15)
+
+Esempi:
+   n    Esadecimale    Decimale
+  --------------------------------
+   1       A               10
+   2       AA             170
+   3       AAA           2730
+   4       AAAA         43690
+   5       AAAAA       699050
+
+(define (** num power)
+"Calculate the integer power of an integer"
+  (if (zero? power) 1L
+      (let (out 1L)
+        (dotimes (i power)
+          (setq out (* out num))))))
+
+(define (scream limite)
+  (let (out '())
+    (for (num 1 limite)
+      (push (* 10L (/ (- (** 16L num) 1L) 15L)) out -1))
+    out))
+
+(scream 15)
+;-> (10L 170L 2730L 43690L 699050L 11184810L 178956970L 2863311530L
+;->  45812984490L 733007751850L 11728124029610L 187649984473770L
+;->  3002399751580330L 48038396025285290L 768614336404564650L)
+
+
+-----------------------
+Fax number of the beast
+-----------------------
+
+Il numero della Bestia (il Diavolo) vale 666.
+In genere i numeri di fax sono formati dal numero del telefono associato + 1.
+Quindi il numero di fax della Bestia è 667 (666 + 1).
+
+Sequenza OEIS A138563:
+Beastly fax numbers: numbers containing the fax number of the Beast (667, one more than its regular number) in their decimal expansion.
+  667, 1667, 2667, 3667, 4667, 5667, 6667, 6670, 6671, 6672, 6673, 6674,
+  6675, 6676, 6677, 6678, 6679, 7667, 8667, 9667, 10667, 11667, 12667,
+  13667, 14667, 15667, 16667, 16670, 16671, 16672, 16673, 16674, 16675,
+  16676, 16677, 16678, ...
+
+(define (fax limite)
+  (let (out '())
+    (for (num 1 limite)
+      (if (find "667" (string num))
+          (push num out -1)))
+    out))
+
+(fax 16678)
+;-> (667 1667 2667 3667 4667 5667 6667 6670 6671 6672 6673 6674
+;->  6675 6676 6677 6678 6679 7667 8667 9667 10667 11667 12667
+;->  13667 14667 15667 16667 16670 16671 16672 16673 16674 16675
+;->  16676 16677 16678)
+
+
+-----------------------------------------------------------------
+Memorizzare pi greco e la costante di Eulero (costante di Nepero)
+-----------------------------------------------------------------
+
+PI = 3.141592653589793238...
+Ave o Roma o Madre gagliarda di latine virtù che tanto luminoso splendore prodiga spargesti con la tua saggezza...
+3   1 4    1 5     9         2  6      5     3   5     8        9         7       9         3   2  3   8
+(setq s "Ave o Roma o Madre gagliarda di latine virtù che tanto luminoso splendore prodiga spargesti con la tua saggezza")
+(map length (parse s " "))
+;-> (3 1 4 1 5 9 2 6 5 3 5 8 9 7 9 3 2 3 8)
+(push "." (join (map string (map length (parse s " ")))) 1)
+;-> "3.141592653589793238"
+
+E = 2.718281828459...
+La fedeltà è promessa
+2  7       1 8
+La felicità è speranza
+2  8        1 8
+La gioventù sola resta illusione
+2  8        4    5     9
+(setq s "La fedeltà è promessa La felicità è speranza La gioventù sola resta illusione")
+(map length (parse s " "))
+;-> (2 7 1 8 2 8 1 8 2 8 4 5 9)
+(push "." (join (map string (map length (parse s " ")))) 1)
+;-> "2.718281828459"
+
+
+-------------------
+Nessun numero primo
+-------------------
+
+Determinare la sequenza dei numeri che hanno le seguenti proprietà:
+  Nessun termine della sequenza è un numero primo.
+  Nessuna somma di 2 termini consecutivi è un numero primo.
+  Nessuna somma di 3 termini consecutivi è un numero primo.
+  Nessuna somma di 4 termini consecutivi è un numero primo.
+  ...
+  Nessuna somma di k termini consecutivi è un numero primo, e così via...
+  Nessun termine si ripete.
+  Per ogni termine, si sceglie sempre il più piccolo numero disponibile che
+  rispetti le regole suddette.
+
+Sequenza OEIS A254337:
+Lexicographically earliest sequence of distinct numbers such that no sum of consecutive terms is prime.
+  0, 1, 8, 6, 10, 14, 12, 4, 20, 16, 24, 18, 22, 28, 26, 34, 30, 32, 36, 40,
+  42, 46, 38, 44, 52, 48, 54, 50, 58, 56, 62, 64, 60, 66, 68, 72, 70, 74, 80,
+  76, 78, 86, 82, 84, 90, 92, 94, 88, 98, 96, 104, 100, 102, 108, 110, 112,
+  114, 106, 116, 122, 118, 120, 124, 126, 130, 132, 134, 128, 138, 136, 142,
+  140, 144, 146, 148, 150, 154, 152, 156, 158, ...
+
+(define (prime? num)
+"Check if a number is prime"
+   (if (< num 2) nil
+       (= 1 (length (factor num)))))
+
+(define (no-prime-sum cur out)
+  (local (stop lst)
+    (setq stop nil)
+    (setq lst '())
+    (dolist (el (reverse out) stop)
+      (push el lst -1)
+      (if (prime? (+ cur (apply + lst)))
+          (setq stop true)))
+    (if stop nil cur)))
+
+(define (noprime limite)
+  (local (out k found cur) 
+    (setq out '(0 1))
+    (setq k 2)
+    (while (< k limite)
+      (setq found nil)
+      (setq cur 1)
+      (until found
+        (if (and (not (prime? cur))
+                (not (find cur out))
+                (no-prime-sum cur out))
+          (begin
+            (push cur out -1)
+            (setq found true))
+          ;else
+          (++ cur)))
+      (++ k))
+    out))
+
+Vediamo le due funzioni riscritte con commenti estesi.
+Il punto centrale di 'no-prime-sum' è l'uso di (push el lst -1).
+A ogni iterazione viene esteso il blocco di termini consecutivi da verificare:
+- Prima iterazione: cur + ultimo
+- Seconda iterazione: cur + ultimo + penultimo
+- Terza iterazione: cur + ultimo + penultimo + terzultimo
+- E così via, fino al primo termine della sequenza.
+In questo modo vengono controllate tutte le possibili somme di termini consecutivi che terminano con il candidato 'cur', senza dover generare preventivamente tutte le sottosequenze.
+
+(define (no-prime-sum cur out)
+"Check that no sum of consecutive terms ending with cur is prime"
+  (local (stop lst)
+    ; Inizializza la variabile che segnala la presenza di una somma
+    ; prima. Viene utilizzata anche come condizione di interruzione
+    ; del ciclo dolist.
+    (setq stop nil)
+    ; Lista temporanea che conterra' i termini consecutivi da sommare.
+    (setq lst '())
+    ; Esamina i termini gia' inseriti nella sequenza, partendo
+    ; dall'ultimo e procedendo verso il primo.
+    (dolist (el (reverse out) stop)
+      ; Aggiunge il termine corrente alla lista delle somme parziali.
+      ; In questo modo lst contiene sempre un blocco di termini
+      ; consecutivi che termina con l'ultimo termine della sequenza.
+      (push el lst -1)
+      ; Calcola la somma dei termini selezionati e aggiunge cur.
+      ; Se il risultato e' primo, la sequenza non rispetta la regola.
+      (if (prime? (+ cur (apply + lst)))
+          ; Non e' necessario proseguire: e' sufficiente una sola
+          ; somma prima per scartare il candidato.
+          (setq stop true)))
+    ; Se e' stata trovata almeno una somma prima restituisce nil.
+    ; Altrimenti restituisce cur, confermando che il candidato
+    ; rispetta tutte le condizioni.
+    (if stop nil cur)))
+
+(define (noprime limite)
+"Generate the lexicographically earliest sequence with no prime consecutive sums"
+  (local (out k found cur)
+    ; La sequenza comincia con 0 e 1, come previsto dalla definizione.
+    (setq out '(0 1))
+    ; Il numero di termini gia' presenti nella sequenza.
+    (setq k 2)
+    ; Continua fino a raggiungere il numero di termini richiesto.
+    (while (< k limite)
+      ; Indica se e' stato trovato il prossimo termine valido.
+      (setq found nil)
+      ; Ogni ricerca riparte dal piu' piccolo intero positivo.
+      (setq cur 1)
+      ; Cerca il piu' piccolo candidato che soddisfi tutte le regole.
+      (until found
+        ; Un candidato e' accettabile se:
+        ; 1) Non e' un numero primo.
+        ; 2) Non e' gia' presente nella sequenza.
+        ; 3) Non produce somme prime con alcun blocco di termini
+        ;    consecutivi precedenti.
+        (if (and (not (prime? cur))
+                 (not (find cur out))
+                 (no-prime-sum cur out))
+          (begin
+            ; Inserisce il candidato in fondo alla sequenza.
+            (push cur out -1)
+            ; Segnala che il termine e' stato trovato.
+            (setq found true))
+          ; Se il candidato non e' valido, prova il successivo.
+          (++ cur)))
+      ; Aggiorna il numero di termini presenti nella sequenza.
+      (++ k))
+    ; Restituisce la sequenza completa.
+    out))
+
+(noprime 80)
+;-> (0 1 8 6 10 14 12 4 20 16 24 18 22 28 26 34 30 32 36 40
+;->  42 46 38 44 52 48 54 50 58 56 62 64 60 66 68 72 70 74 80
+;->  76 78 86 82 84 90 92 94 88 98 96 104 100 102 108 110 112
+;->  114 106 116 122 118 120 124 126 130 132 134 128 138 136 142
+;->  140 144 146 148 150 154 152 156 158)
+
+
+--------------------
+Sequenze paradossali
+--------------------
+
+The Russell's Paradox Sequence (OEIS A053169)
+---------------------------------------------
+Definita come: "n appartiene a questa successione se e solo se n NON appartiene alla successione A_n". Ad esempio, il 40 è incluso perché non fa parte della successione OEIS A000040 (quella dei numeri primi).
+Il paradosso emerge in corrispondenza di n = 53169: se 53169 appartiene alla successione A053169, allora, per definizione, non può appartenervi.
+Se invece non appartiene alla successione A053169, allora deve necessariamente appartenervi.
+
+Sequenza OEIS A053169:
+A paradoxical sequence: a positive integer n is in this sequence if and only if n is not in sequence A_n in the database.
+  4, 7, 9, 11, 12, 13, 15, 17, 18, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31,
+  32, 33, 34, 35, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51,
+  53, 54, 55, 56, 57, 58, 60, 61, 63, 64, 65, 66, 67, 68, 70, 71, 73, 74,
+  75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92,
+  93, 94, 95, 96, 97, 98, 99, 100, ...
+
+Self-Containing Sequences (OEIS A053873)
+----------------------------------------
+Il complemento al paradosso di cui sopra.
+Elenca i numeri n che compaiono effettivamente nella successione A(n) (come, ad esempio, 2808, dato che 2808 è un numero composto presente nella successione OEIS A002808).
+Poiché la successione A053169 è indecidibile in corrispondenza di 53169, è parimenti impossibile stabilire se 53169 appartenga o meno a questa successione.
+
+Sequenza A053873
+Numbers n such that OEIS sequence A_n contains n.
+  1, 2, 3, 5, 6, 8, 10, 14, 16, 19, 26, 27, 36, 37, 52, 59, 62, 69, 72, 115,
+  119, 120, 121, 134, 161, 164, 174, 177, 188, 189, 190, 193, 194, 195, 196,
+  209, 224, 265, 267, 277, ...
+
+
+----------------------------
+Giorno progressivo dell'anno
+----------------------------
+
+Scriviamo una funzione che prende una data in forma (anno mese giorno) e restituisce il numero progressivo del giorno dell'anno.
+L'anno serve per calcolare se è bisestile (28 o 29 giorni a febbraio).
+Esempi:
+  (2001 1 1) -> 1
+  (2003 2 1) -> 32
+
+La regola per l'anno bisestile è:
+- Divisibile per 400: bisestile.
+- Divisibile per 100, ma non per 400: non bisestile.
+- Divisibile per 4, ma non per 100: bisestile.
+
+(define (giorno data)
+  (letn ((anno (data 0))
+         (mese (data 1))
+         (giorno (data 2))
+         (mesi '(31 28 31 30 31 30 31 31 30 31 30 31)))
+    (if (or (= (% anno 400) 0)
+            (and (= (% anno 4) 0) (!= (% anno 100) 0)))
+        (setf (mesi 1) 29))
+    (+ giorno (apply + (slice mesi 0 (- mese 1))))))
+
+Proviamo:
+
+(giorno '(2001 1 1))   
+;-> 1
+(giorno '(2003 2 1))
+;-> 32
+(giorno '(2000 3 1))
+;-> 61
+(giorno '(2001 12 31))
+;-> 365
+(giorno '(2004 12 31))
+;-> 366
+
+15 marzo 1985
+Viene registrato il primo dominio internet della storia: www.symbolics.com
+(giorno '(1985 3 15))
+;-> 74
+
+Il linguaggio Lisp è nato nel 1958, ideato da John McCarthy presso il MIT.
+Non esiste un giorno specifico per la concezione del linguaggio nel 1958, ma la data storica più precisa celebrata come "compleanno" ufficiale del Lisp è il 16 aprile (1959).
+A seconda della tappa storica presa come riferimento, si distinguono tre momenti chiave:
+- Settembre 1958. Avvio ufficiale del progetto di ricerca al MIT da parte di John McCarthy per la creazione del linguaggio (senza un giorno esatto registrato).
+- 16 aprile 1959. Prima presentazione pubblica documentata del Lisp su un computer IBM 704.
+- 15 maggio 1959. Rilascio del primo interprete funzionante del linguaggio.
+(giorno '(1959 4 16))
+;-> 106
 
 ============================================================================
 

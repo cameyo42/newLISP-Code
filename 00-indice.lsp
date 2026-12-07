@@ -3851,6 +3851,17 @@ NOTE LIBERE 40
   Aritmagoni
   Trovare l'errore
   Piramide di frazioni unitarie
+  Area dei triangoli interni ad un rettangolo
+  La sequenza Screaming
+  Fax number of the beast
+  Memorizzare pi greco e la costante di Eulero (costante di Nepero)
+  Nessun numero primo
+  Sequenze paradossali
+  Giorno progressivo dell'anno
+
+NOTE LIBERE 41
+==============
+
 
 PROBLEMI SUI DADI
 =================
