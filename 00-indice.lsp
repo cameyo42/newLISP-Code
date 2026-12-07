@@ -3849,6 +3849,8 @@ NOTE LIBERE 40
   Sacchetti e palline
   Somma delle cifre dei numeri naturali
   Aritmagoni
+  Trovare l'errore
+  Piramide di frazioni unitarie
 
 PROBLEMI SUI DADI
 =================

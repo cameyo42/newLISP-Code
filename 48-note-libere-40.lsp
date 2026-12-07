@@ -7456,5 +7456,296 @@ Proviamo:
 (check s)
 ;-> nil
 
+
+----------------
+Trovare l'errore
+----------------
+
+Determinare l'errore algebrico che commettiamo nei seguenti passaggi:
+
+                  2 = 2
+              3 - 1 = 6 - 4
+              1 - 3 = 4 - 6
+        1 - 3 + 9/4 = 4 - 6 + 9/4
+  1 - 2*(3/2) + 9/4 = 4 - 4*(3/2) + 9/4
+        (1 - 3/2)^2 = (2 - 3/2)^2
+            1 - 3/2 = 2 - 3/2
+                  1 = 2
+
+L'errore si trova nel passaggio in cui abbiamo estratto la radice quadrata di entrambi i membri della seguente equazione:
+
+  (1 - 3/2)^2 = (2 - 3/2)^2
+
+arrivando a scrivere:
+
+  1 - 3/2 = 2 - 3/2
+
+un'operazione che ha trascurato i segni negativi, i quali devono invece essere presi in considerazione.
+Avremmo dovuto considerare i valori assoluti, in questo modo:
+
+  abs((1 - 3/2)^2) = abs((2 - 3/2)^2)
+
+il che ci avrebbe condotto a:
+
+  abs(1/2) = abs(-1/2)
+
+ giungendo a un risultato del tutto ragionevole (e corretto):
+
+  1/2 = 1/2
+
+Ignorare la corretta estrazione della radice quadrata può portare a risultati errati e assurdi.
+
+
+-----------------------------
+Piramide di frazioni unitarie
+-----------------------------
+
+Consideriamo una piramide con la seguente configurazione:
+
+                           +---------+
+                           |   1/1   |
+                      +----+----+----+----+
+                      |   1/2   |         |
+                 +----+----+----+----+----+----+
+                 |   1/3   |         |         |
+            +----+----+----+----+----+----+----+----+
+            |   1/4   |         |         |         |
+       +----+----+----+----+----+----+----+----+----+----+
+       |   1/5   |         |         |         |         |
+  +----+----+----+----+----+----+----+----+----+----+----+----+
+  ...
+
+Riempire la piramide con frazioni unitarie in modo che il numero in ogni blocco è dato dalla somma dei numeri dei due blocchi sottostanti:
+
+                           +---------+
+                           |   1/1   |
+                      +----+----+----+----+
+                      |   1/2   |   1/2   |
+                 +----+----+----+----+----+----+
+                 |   1/3   |   1/6   |   1/3   |
+            +----+----+----+----+----+----+----+----+
+            |   1/4   |   1/12  |   1/12  |   1/4   |
+       +----+----+----+----+----+----+----+----+----+----+
+       |   1/5   |   1/20  |   1/30  |   1/20  |   1/5   |
+  +----+----+----+----+----+----+----+----+----+----+----+----+
+  ...
+
+Formula:
+
+            (m - 1)!*(n - 1)!
+  a(m,n) = -------------------
+              (m + n - 1)!
+
+(define (fact-i num)
+"Calculate the factorial of an integer number"
+  (if (zero? num)
+      1L
+      (let (out 1L)
+        (for (x 1L num)
+          (setq out (* out x))))))
+
+(define (a m n)
+  (letn ( (a (* (fact-i (- m 1)) (fact-i (- n 1))))
+          (b (fact-i (+ m n -1)))
+          (g (gcd a b)) )
+    (list (div a g) (div b g))))
+
+Riga 1:
+(a 1 1)
+;-> (1 1)
+
+Riga 2:
+(a 1 2)
+;-> (1 2)
+(a 2 1)
+;-> (1 2)
+
+Riga 3:
+(a 1 3)
+;-> (1 3)
+(a 2 2)
+;-> (1 6)
+(a 3 1)
+;-> (1 3)
+
+Riga 4:
+(a 1 4)
+;-> (1 4)
+(a 2 3)
+;-> (1 12)
+(a 3 2)
+;-> (1 12)
+(a 4 1)
+;-> (1 4)
+
+Riga 5:
+(a 5 1)
+;-> (1 5)
+(a 4 2)
+;-> (1 20)
+(a 3 3)
+;-> (1 30)
+(a 2 4)
+;-> (1 20)
+(a 1 5)
+;-> (1 5)
+
+; Funzione che genera i valori della piramide con n livelli
+(define (pyra n)
+  (for (i 1 n)
+      (for (j 1 i)
+        (print (a j (- i j -1)) {  }))
+    (println)))
+
+(pyra 6)
+;-> (1 1)
+;-> (1 2)  (1 2)
+;-> (1 3)  (1 6)  (1 3)
+;-> (1 4)  (1 12)  (1 12)  (1 4)
+;-> (1 5)  (1 20)  (1 30)  (1 20)  (1 5)
+;-> (1 6)  (1 30)  (1 60)  (1 60)  (1 30)  (1 6)
+```
+
+Vediamo come vengono impostati gli indici m e n della piramide e come si dimostra la formula a(m,n).
+La formula si dimostra osservando che la piramide ha una struttura simile al triangolo di Pascal, con le somme al posto delle combinazioni e con una proprieta' particolare: tutti i valori sono frazioni unitarie.
+Vediamo prima come si definiscono gli indici e poi come si ricava la formula.
+
+1. Come si impostano gli indici m e n
+-------------------------------------
+La piramide ha questa disposizione:
+
+                    (1,1)
+                 (1,2) (2,1)
+              (1,3) (2,2) (3,1)
+           (1,4) (2,3) (3,2) (4,1)
+        (1,5) (2,4) (3,3) (4,2) (5,1)
+
+Gli indici (m,n) identificano la posizione di un blocco.
+- m indica la posizione contando da sinistra verso destra.
+- n indica la posizione contando da destra verso sinistra.
+
+Più precisamente, nella riga r vale:
+
+                 m + n = r + 1
+
+Ad esempio, nella quinta riga:
+
+  Posizione     m     n
+  -----------------------
+      1         1     5
+      2         2     4
+      3         3     3
+      4         4     2
+      5         5     1
+
+Quindi la prima posizione di ogni riga ha m=1, mentre l'ultima ha n=1.
+Questa scelta degli indici è particolarmente utile perchè consente di esprimere la relazione tra un blocco e i due blocchi
+sottostanti in modo molto semplice.
+Infatti:
+
+             a(m,n) = a(m,n+1) + a(m+1,n), per m,n > 1.
+
+Ai bordi della piramide abbiamo invece:
+
+  a(1,n) = 1/n
+  a(m,1) = 1/m
+
+Queste sono le condizioni iniziali del problema.
+
+2. Ricaviamo la formula
+-----------------------
+La formula che vogliamo dimostrare è:
+
+            (m-1)! * (n-1)!
+  a(m,n) = -----------------
+               (m+n-1)!
+
+Possiamo dimostrarla per induzione, sfruttando proprio la relazione ricorsiva della piramide.
+Primo caso: i bordi.
+Se m=1, la formula diventa:
+
+            0! * (n-1)!
+  a(1,n) = -------------
+                n!
+
+Semplificando:
+
+  a(1,n) = 1/n
+
+che corrisponde esattamente al bordo sinistro.
+
+Analogamente, se n=1:
+
+            (m-1)! * 0!
+  a(m,1) = -------------
+                m!
+
+  a(m,1) = 1/m
+
+Anche il bordo destro è quindi verificato.
+
+Secondo caso: i blocchi interni.
+Supponiamo che la formula sia valida per i due blocchi sottostanti:
+
+              (m-1)! * n!
+  a(m,n+1) = -------------
+                (m+n)!
+
+              m! * (n-1)!
+  a(m+1,n) = -------------
+                (m+n)!
+
+Per la regola di costruzione della piramide:
+
+  a(m,n) = a(m,n+1) + a(m+1,n)
+
+Sostituiamo le due espressioni:
+
+            (m-1)! * n!     m! * (n-1)!
+  a(m,n) = ------------- + -------------
+               (m+n)!          (m+n)!
+
+Raccogliamo il fattore comune:
+
+            (m-1)! * (n-1)!
+  a(m,n) = ----------------- * (n + m)
+                (m+n)!
+
+Poichè:
+
+  (m+n)! = (m+n) * (m+n-1)!
+
+otteniamo:
+
+            (m-1)! * (n-1)!
+  a(m,n) = -----------------
+               (m+n-1)!
+
+La formula è dunque dimostrata.
+La formula si può anche scrivere come:
+
+                        1
+    a(m,n) = ------------------------
+              (m+n-1) * C(m+n-2,m-1)
+
+dove C indica il coefficiente binomiale.
+Quindi il denominatore della frazione unitaria è legato ai coefficienti binomiali del triangolo di Pascal.
+
+Ad esempio, per la riga 5:
+
+    a(1,5) = 1/5
+    a(2,4) = 1/20
+    a(3,3) = 1/30
+    a(4,2) = 1/20
+    a(5,1) = 1/5
+
+La simmetria della piramide deriva direttamente dalla simmetria della formula rispetto a m e n.
+
+Gli indici m e n rappresentano le distanze dai due bordi della piramide, e la formula fattoriale nasce dalla relazione di somma
+tra i blocchi sottostanti.
+Nel codice:
+    (a j (- i j -1))
+è corretto: identifica proprio il blocco in posizione j della riga i.
+
 ============================================================================
 
