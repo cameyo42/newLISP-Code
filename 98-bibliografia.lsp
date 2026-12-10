@@ -108,11 +108,13 @@
 
   "I favolosi numeri di Fibonacci", Posamentier-Lehmann, 2010
   
-  "Enigmi e giochi matematici", Martin Gardner
+  "Enigmi e giochi matematici 1,2,3,4,5", Martin Gardner
   
   "Il meraviglioso mondo dei numeri", Alex Bellos, 2011
   
   "Enigmi", Alex Bellos, 2019
+  
+  "Mathematical Puzzles - Revised Edition", Peter Winkler, CRC Press, 2024
 
   Siti web:
   ---------

@@ -8,7 +8,7 @@ Problem Solving e Matematica ricreativa con newLISP
 More than 4300 topics:  
 - Tutorial and tricks  
 - Algorithms (basic and advanced)  
-- Data structure (list, array, stack, queue, hash-map, tree, graph, ...)  
+- Data structures (list, array, stack, queue, hash-map, tree, graph, ...)  
 - Project Euler  
 - Rosetta Code  
 - Programming interview questions  
@@ -22,7 +22,7 @@ More than 4300 topics:
 - OEIS sequences  
 - Games  
 - Puzzles  
-- Library for recreational mathematics (420 functions)  
+- Library for recreational mathematics (422 functions)  
 
 ----
 List of Files (Topics):  
@@ -75,11 +75,12 @@ List of Files (Topics):
 45) Note libere 37 (80)
 46) Note libere 38 (80)
 47) Note libere 39 (80)
-48) Note libere 40 (79)
+48) Note libere 40 (80)
+49) Note libere 41 (8)
 96) Problemi sui dadi (80)
 97) Appendici (34)
 98) Bibliografia
-99) yo library (yo.zip) (420)
+99) yo library (yo.zip) (422)
 
 Documentazione Extra:  
 A) Introduction to newLISP (by Cormullion)  

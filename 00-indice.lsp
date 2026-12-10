@@ -3861,7 +3861,14 @@ NOTE LIBERE 40
 
 NOTE LIBERE 41
 ==============
-
+  Orari primi
+  Galileo e i visitatori
+  Allacciarsi le scarpe
+  La chiatta e i lingotti d'oro
+  N agenti per un lavoro L in tempo T
+  Il re e le mogli adultere
+  Tipi di dati in newLISP
+  Struttura autoreferenziale
 
 PROBLEMI SUI DADI
 =================
@@ -3909,7 +3916,7 @@ BIBLIOGRAFIA/WEB
 
 YO LIBRARY
 ==========
-"yo.zip" Libreria per matematica ricreativa e problem solving (420 funzioni)
+"yo.zip" Libreria per matematica ricreativa e problem solving (422 funzioni)
 
 DOCUMENTAZIONE EXTRA
 ====================

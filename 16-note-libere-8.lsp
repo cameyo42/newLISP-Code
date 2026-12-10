@@ -7028,6 +7028,8 @@ Tipologia degli elementi
 ;-> list int int list int list int int int list int int
 ;-> list int int list list list list list list int
 
+Vedi anche "Tipi di dati in newLISP" su "Note libere 41".
+
 Vediamo alcuni esempi:
 
 (setq a '((1 2) ((2 (3)) (4 4)) (((7)))))
