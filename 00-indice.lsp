@@ -3869,6 +3869,8 @@ NOTE LIBERE 41
   Il re e le mogli adultere
   Tipi di dati in newLISP
   Struttura autoreferenziale
+  Le tre urne
+  Numeri più piccoli con somma cifre N
 
 PROBLEMI SUI DADI
 =================
@@ -3916,7 +3918,7 @@ BIBLIOGRAFIA/WEB
 
 YO LIBRARY
 ==========
-"yo.zip" Libreria per matematica ricreativa e problem solving (422 funzioni)
+"yo.zip" Libreria per matematica ricreativa e problem solving (425 funzioni)
 
 DOCUMENTAZIONE EXTRA
 ====================

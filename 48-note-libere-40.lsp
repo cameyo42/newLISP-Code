@@ -5346,7 +5346,7 @@ delta(k)_A(n) = delta(k-1)_A(n) - delta(k-1)_A(n+1)
 Selezione booleana
 ------------------
 
-Abbiamo due listedi lunghezza uguale.
+Abbiamo due liste di lunghezza uguale.
 La prima lista è formata da elementi qualsiasi.
 L'altra lista è composta solo da valori 1 e 0.
 Dobbiamo selezionare dalla prima lista tutti gli elementi in cui il relativo indice vale 1 nell'altra lista.

@@ -528,5 +528,90 @@ a --+
 Non si tratta semplicemente di una lista contenente il simbolo '?' come normale simbolo Lisp.
 L'elemento iniziale è una cella di tipo 'FREE_CELL'.
 
+
+-----------
+Le tre urne
+-----------
+
+Abbiamo tre urne uguali con le seguenti etichette:
+"Questa urna contiene solo palline Nere"
+"Questa urna contiene solo palline Bianche"
+"Questa urna contiene palline Bianche e palline Nere"
+Il contenuto delle urne (le palline) viene scambiato in modo che nessuna etichetta indica correttamente il contenuto dell'urna.
+Scegliendo una sola pallina da una sola urna, determinare il contenuto di ogni urna.
+
+Soluzione
+---------
+Scegliamo una pallina dall'urna con etichetta:
+"Questa urna contiene palline Bianche e palline Nere".
+Questa urna non contiene palline Bianche e Nere.
+Dopo l'estrazione abbiamo due casi:
+1) abbiamo estratto una pallina Bianca
+In questo caso l'urna scelta contiene solo palline Bianche.
+Di conseguenza l'urna con etichetta:
+"Questa urna contiene solo palline Nere", contiene palline Bianche e Nere.
+E l'urna con etichetta:
+"Questa urna contiene solo palline Bianche", contiene solo palline Nere.
+2) abbiamo estratto una pallina Nera
+In questo caso l'urna scelta contiene solo palline Nere.
+Di conseguenza l'urna con etichetta:
+"Questa urna contiene solo palline Bianche", contiene palline Bianche e Nere.
+E l'urna con etichetta:
+"Questa urna contiene solo palline Nere", contiene solo palline Bianche.
+
+
+------------------------------------
+Numeri più piccoli con somma cifre N
+------------------------------------
+
+Determinare la sequenza dei numeri più piccoli che hanno la somma delle cifre pari a n.
+
+Sequenza OEIS A051885:
+Smallest number whose sum of digits is n.
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 19, 29, 39, 49, 59, 69, 79, 89, 99, 199,
+  299, 399, 499, 599, 699, 799, 899, 999, 1999, 2999, 3999, 4999, 5999,
+  6999, 7999, 8999, 9999, 19999, 29999, 39999, 49999, 59999, 69999,
+  79999, 89999, 99999, 199999, 299999, 399999, 499999, ...
+
+Formula:
+  a(n) = ((n mod 9) + 1)*10^floor(n/9) - 1 = a(n-1) + 10^floor((n-1)/9)
+
+(define (digit-sum num)
+"Calculate the sum of the digits of an integer"
+  (let (out 0)
+    (while (!= num 0)
+      (setq out (+ out (% num 10)))
+      (setq num (/ num 10)))
+    out))
+
+(define (seq limite)
+  (setq out '())
+  (for (num 0 limite)
+    (setq ds (digit-sum num))
+    (setq el (list ds num))
+    (if-not (find (list ds '?) out match)
+      (push el out -1)))
+  (map last out))
+
+(seq 1e5)
+;-> (0 1 2 3 4 5 6 7 8 9 19 29 39 49 59 69 79 89 99 199
+;->  299 399 499 599 699 799 899 999 1999 2999 3999 4999 5999
+;->  6999 7999 8999 9999 19999 29999 39999 49999 59999 69999
+;->  79999 89999 99999)
+
+(define (formula limite)
+  (setq out '())
+  (for (num 0 limite)
+    ;(setq el (mul (add (% num 9) 1) (pow 10 (floor (div num 9)))))
+    (setq el (- (* (+ (% num 9) 1) (pow 10 (/ num 9))) 1))
+    (push el out -1))
+  out)
+
+(formula 50)
+;-> (0 1 2 3 4 5 6 7 8 9 19 29 39 49 59 69 79 89 99 199
+;->  299 399 499 599 699 799 899 999 1999 2999 3999 4999 5999
+;->  6999 7999 8999 9999 19999 29999 39999 49999 59999 69999
+;->  79999 89999 99999 199999 299999 399999 499999 599999)
+
 ============================================================================
 

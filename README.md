@@ -22,7 +22,7 @@ More than 4300 topics:
 - OEIS sequences  
 - Games  
 - Puzzles  
-- Library for recreational mathematics (422 functions)  
+- Library for recreational mathematics (425 functions)  
 
 ----
 List of Files (Topics):  
@@ -76,11 +76,11 @@ List of Files (Topics):
 46) Note libere 38 (80)
 47) Note libere 39 (80)
 48) Note libere 40 (80)
-49) Note libere 41 (8)
+49) Note libere 41 (10)
 96) Problemi sui dadi (80)
 97) Appendici (34)
 98) Bibliografia
-99) yo library (yo.zip) (422)
+99) yo library (yo.zip) (425)
 
 Documentazione Extra:  
 A) Introduction to newLISP (by Cormullion)  
