@@ -464,7 +464,7 @@ Invece l'elemento '?' delle due liste è un oggetto particolare:
 Nel file newlisp.h troviamo:
 #define CELL_FREE 0xFF
 Pertanto la cella che stiamo esaminando è 'una cella libera'.
-E perche' la cella è libera?
+E perchè la cella è libera?
 Qui arriviamo alla parte interessante.
 Nel codice di newLISP, 'deleteList()' libera le celle delle liste.
 Quando una cella viene liberata, viene eseguito:
@@ -544,7 +544,7 @@ Soluzione
 ---------
 Scegliamo una pallina dall'urna con etichetta:
 "Questa urna contiene palline Bianche e palline Nere".
-Questa urna non contiene palline Bianche e Nere.
+Questa urna non contiene sicuramente palline Bianche e Nere.
 Dopo l'estrazione abbiamo due casi:
 1) abbiamo estratto una pallina Bianca
 In questo caso l'urna scelta contiene solo palline Bianche.
@@ -612,6 +612,475 @@ Formula:
 ;->  299 399 499 599 699 799 899 999 1999 2999 3999 4999 5999
 ;->  6999 7999 8999 9999 19999 29999 39999 49999 59999 69999
 ;->  79999 89999 99999 199999 299999 399999 499999 599999)
+
+
+-----------------
+Proporzione mista
+-----------------
+
+Un gioielliere arriva a Baghdad con un carico di pietre preziose e prende alloggio in un albergo.
+Al momento di concordare il prezzo della stanza, fa questa promessa all'albergatore:
+- Se riuscirà a vendere tutte le sue pietre per 100 denari, pagherà 20 denari per l'alloggio.
+- Se invece riuscirà a venderle per 200 denari, pagherà 35 denari.
+Dopo alcuni giorni nei bazar della città, il gioielliere riesce a vendere l'intero lotto di pietre per una cifra intermedia: 140 denari.
+Al momento di saldare il conto, i due non riescono a mettersi d'accordo sulla cifra esatta da pagare:
+- La tesi del gioielliere (24.5 denari):
+Il gioiellere ragiona partendo dal prezzo massimo pattuito (200 denari per 35 di affitto).
+Imposta una proporzione diretta: se per 200 denari doveva darne 35, allora per 140 denari deve pagarne 24.5.
+(200 : 35 = 140 : x) --> x = 140 * (35/200) = 24.5
+(div (mul 140 35) 200)
+;-> 24.5
+
+- La tesi dell'albergatore (28 denari):
+L'albergatore fa il ragionamento opposto, partendo dal prezzo minimo pattuito (100 denari per 20 di affitto).
+Imposta la sua proporzione: se per 100 denari gli spettavano 20, allora per 140 denari gliene spettano 28.
+(100 : 20 = 140 : x)  --> x = 140 * (20/100) = 28
+(div (mul 140 20) 100)
+;-> 28
+
+- Tesi di un passante (26 denari):
+Un passante si intromette e spiega loro che non si può applicare una proporzione unica su tutto l'incasso, perché l'accordo prevedeva due fasce distinte:
+1) Per i primi 100 denari di vendita, il prezzo dell'alloggio era fisso a 20 denari.
+2) Per la parte eccedente i 100 denari (fino ad arrivare a 200, quindi su un aumento di 100 denari), il costo dell'alloggio aumentava di 15 denari (passando da 20 a 35).
+Poiché il gioielliere ha incassato 140 denari, ha superato la soglia base di 40 denari.
+L'aumento va calcolato solo su questi 40 denari extra:
+(40 * 15)/100 = 6
+(div (mul 40 15) 100)
+;-> 6
+Sommando i 20 denari della quota base ai 6 denari dell'eccedenza, il conto risulta esattamente di 26 denari.
+
+Per verificare la correttezza del ragionamento supponiamo che il gioiellere abbia venduto tutte le 200 pietre, ma calcoliamo la cifra da pagare con il ragionamento del passante.
+Poiché il gioielliere ha incassato 200 denari, ha superato la soglia base di 100 denari.
+L'aumento va calcolato solo su questi 100 denari extra:
+(100 * 15)/100 = 15
+(div (mul 100 15) 100)
+;-> 15
+Sommando i 20 denari della quota base ai 15 denari dell'eccedenza, il conto risulta esattamente di 35 denari.
+
+
+----------------------------------------------------------
+Matrice con somma delle righe e delle colonne non negative
+----------------------------------------------------------
+
+Supponiamo di avere una matrice MxN di numeri reali e di poter invertire il segno di tutti i numeri in qualsiasi riga o colonna.
+È possibile raggiungere una configurazione in cui tutte le somme di riga e di colonna siano non negative?
+
+Soluzione
+---------
+La matrice ammette solo un numero finito di stati possibili.
+Ogni numero nella matrice ha al massimo due stati (positivo o negativo), quindi non possono esserci più di 2^(M*N) stati possibili della matrice.
+Inoltre, se una riga o una colonna viene invertita due volte, è come se non fosse mai stata invertita.
+Pertanto, lo stato di ogni riga è "invertito un numero dispari di volte" o "invertito un numero pari di volte", e ne consegue che il numero di stati della matrice non può superare 2^(M+N).
+L'idea più ovvia è quella di trovare la riga o la colonna con la maggior somma negativa e invertirla.
+Questo metodo funziona in base al seguente motivo:
+Consideriamo la somma S di tutti gli elementi della matrice. 
+Se prendiamo una linea (riga o colonna) con somma -x e la invertiamo, allora la somma S aumenta di 2x.
+Poiché ci sono solo un numero finito di stati possibili si deve raggiungere un punto in cui nessuna somma di riga e di colonna è negativa.
+
+; Somma degli elementi di una matrice
+(define (sum matrix)
+  (apply add (flat matrix)))
+
+; Cambia il segno ad una riga di una matrice
+(define (change-row-sign matrix row)
+  (let (tmp (matrix row))
+    (setq tmp (map (fn(x) (mul x -1)) tmp))
+    (setf (matrix row) tmp)
+    matrix))
+
+; Cambia il segno ad una colonna di una matrice
+(define (change-col-sign matrix col)
+  (letn ( (tr (transpose matrix)) (tmp (tr col)) )
+    (setq tmp (map (fn(x) (mul x -1)) tmp))
+    (setf (tr col) tmp)
+    (transpose tr)))
+
+; Calcola la riga o la colonna con somma minima
+; Se il valore minimo vale 0, allora tutte le righe e le colonne
+; hanno somma non negativa (stop)
+(define (min-row-col matrix)
+  (local (min-val idx t cur-val)
+    (setq min-val 0)
+    (setq idx -1)
+    (setq t "")
+    ; calcola l'indice delle righe con somma minima
+    (dolist (r matrix)
+      (setq cur-val (apply add r))
+      (when (< cur-val min-val)
+        (setq min-val cur-val)
+        (setq idx $idx)
+        (setq t "row")))
+    ; calcola l'indice delle colonne con somma minima
+    (setq tr (transpose matrix))
+    (dolist (c tr)
+      (setq cur-val (apply add c))
+      (when (< cur-val min-val)
+        (setq min-val cur-val)
+        (setq idx $idx)
+        (setq t "col")))
+    ; se non esiste riga o colonna con somma negativa...
+    (if (>= min-val 0)
+        ; restituisce "stop"
+        (list "stop" nil min-val)
+        ; altrimenti restituisce "row" o "col" con il relativo indice
+        (list t idx min-val))))
+
+; Calcola una lista con le somme di ogni riga e di ogni colonna di una matrice
+(define (sums-row-col matrix)
+  (let (out '())
+    ; calcola la somma di ogni riga
+    (dolist (r matrix)
+      (push (apply add r) out -1))
+    ; calcola la somma di ogni colonna
+    (setq tr (transpose matrix))
+    (dolist (c tr)
+      (push (apply add c) out -1))
+    out))
+
+Esempio:
+
+(setq M1 '((-1 -2  -3)
+          (-2 -3  -4)
+          (-3 -2  -1)))
+
+(sums-row-col M1)
+;-> (-6 -9 -6 -6 -7 -8)
+(sum M1)
+;-> -21
+(min-row-col M1)
+;-> ("row" 1 -9)
+(setq M1 (change-row-sign M1 1))
+;-> ((-1 -2 -3) (2 3 4) (-3 -2 -1))
+(sum M1)
+;-> -3   ; -21 + (9*2) = -3
+(min-row-col M1)
+;-> ("row" 0 -6)
+(setq M1 (change-row-sign M1 0))
+;-> ((1 2 3) (2 3 4) (-3 -2 -1))
+(sum M1)
+;-> 9    ; -3 + (6*2) = 9
+(min-row-col M1)
+;-> ("row" 2 -6)
+(setq M1 (change-row-sign M1 2))
+;-> ((1 2 3) (2 3 4) (3 2 1))
+(min-row-col M1)
+;-> ("stop" nil 0)
+M1
+;-> ((1 2 3) (2 3 4) (3 2 1))
+(sums-row-col M1)
+;-> (6 9 6 6 7 8)
+
+; Trasforma una matrice data
+; in una matrice con somme di righe e colonne non-negative
+(define (solve matrix show)
+  (let (minimo (min-row-col matrix))
+    (when show 
+        (println (sums-row-col matrix))
+        (println "minimo: " minimo))
+    (until (= (minimo 0) "stop")
+      (if (= "row" (minimo 0))
+          (setq matrix (change-row-sign matrix (minimo 1)))
+          ;else
+          (setq matrix (change-col-sign matrix (minimo 1))))
+      (setq minimo (min-row-col matrix))
+      (when show 
+          (println (sums-row-col matrix))
+          (println "minimo: " minimo)))
+    matrix))
+
+(setq M2 '((-1 -2  -3)
+           (-2 -3  -4)
+           (-3 -2  -1)))
+
+Proviamo:
+
+(solve M2 true)
+;-> (-6 -9 -6 -6 -7 -8)
+;-> minimo: ("row" 1 -9)
+;-> (-6 9 -6 -2 -1 0)
+;-> minimo: ("row" 0 -6)
+;-> (6 9 -6 0 3 6)
+;-> minimo: ("row" 2 -6)
+;-> (6 9 6 6 7 8)
+;-> minimo: ("stop" nil 0)
+;-> ((1 2 3) (2 3 4) (3 2 1))
+
+
+----------------------
+Anguria che dimagrisce
+----------------------
+
+Un anguria pesa P ed è composta al X% di acqua.
+Dopo un giorno un pò d'acqua evapora e l'anguria è composta dal Y% di acqua (X > Y).
+Quanto pesa adesso l'anguria?
+
+Esempio
+  P = 100
+  X = 99
+  Y = 98
+All'inizio:
+  pa = peso acqua = 99% di 100 = 99
+  ps = peso materia solida = 1% di 100 = 1
+Dopo un giorno:
+Se l'acqua è il 98% del peso finale, allora la materia solida è il 2%.
+Poichè la materia solida è rimasta uguale, adesso il suo peso (1) è il 2% del peso finale.
+Possiamo calcolare il nuovo peso dell'acqua (pa1) che vale:
+  ps : (100 - Y) = pa1 : Y
+  1 : 2 = pa1 : 98
+  pa1 = ps*Y/(100 - Y) = 98/2 = 49
+Quindi il peso finale dell'anguria vale:
+  peso acqua + peso materia solida = 49 + 1 = 50
+
+(define (anguria P X Y)
+  (local (pa ps pa1 peso)
+    (setq pa (mul P (div X 100)))
+    (setq ps (mul P (div (sub 100 X) 100)))
+    (setq pa1 (div (mul ps Y) (sub 100 Y)))
+    (setq peso (add ps pa1))))
+
+Proviamo:
+
+(anguria 100 99 98)
+;-> 50
+(anguria 100 99 20)
+;-> 1.25
+(anguria 200 99 98)
+;-> 100
+(anguria 200 99 50)
+;-> 4
+
+
+----------------------------
+Somma N con K numeri casuali
+----------------------------
+
+Dati due numeri interi N e K, scrivere una funzione che genera K numeri casuali interi (maggiori di 0) che sommano a N.
+Esempio:
+  X = 30
+  Y = 3
+  Output = (10 12 8) oppure (1 28 1) oppure (20 3 7) ecc.
+
+Algoritmo:
+Generare progressivamente gli addendi, assicurandosi che rimanga sempre una quantità sufficiente per assegnare almeno '1' a ciascuno degli addendi successivi.
+Il valore massimo per ciascun addendo è:
+
+  valore-massimo = N - S - R + 1
+  dove:
+  N = somma totale richiesta;
+  S = somma degli addendi già generati;
+  R = numero degli addendi ancora da generare, compreso quello corrente.
+
+La formula garantisce che, anche scegliendo l'addendo massimo, rimanga almeno 1 per ciascuno degli addendi successivi.
+L'aggiornamento (setq max-val (+ (- max-val num) 1)) è proprio la versione ricorsiva di questa formula.
+
+La funzione richiede:
+1) N intero positivo
+2) K intero positivo
+3) N >= K
+Altrimenti non è possibile generare K interi strettamente positivi con somma N.
+
+(define (rand-sum N K)
+  (local (out max-val num)
+    (setq out '())
+    ; valore massimo per il primo addendo
+    (setq max-val (- N K -1))
+    ; Ciclo per creare (K - 1) addendi...
+    (for (a 1 (- K 1))
+      ; addendo corrente
+      (setq num (+ (rand max-val) 1))
+      (push num out -1)
+      ; nuovo valore massimo
+      (setq max-val (+ (- max-val num) 1)))
+    ; aggiunge ultimo addendo
+    (push (- N (apply + out)) out -1)
+    out))
+
+Proviamo:
+
+(setq res (collect (rand-sum 30 3) 20))
+;-> ((25 3 2) (25 1 4) (28 1 1) (23 3 4) (10 6 14) (1 3 26) (22 3 5) (1 4 25)
+;->  (17 10 3) (6 19 5) (20 3 7) (2 6 22) (25 2 3) (27 1 2) (6 18 6) (16 7 7)
+;->  (16 12 2) (28 1 1) (27 2 1) (1 19 10))
+(map (fn(x) (apply + x)) res)
+;-> (30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30)
+
+(rand-sum 10 10)
+;-> (1 1 1 1 1 1 1 1 1 1)
+
+(rand-sum 10 9)
+;-> (1 2 1 1 1 1 1 1 1)
+
+Con N abbastanza grande e K maggiore di 10 otteniamo molti 1:
+
+(rand-sum 1000 20)
+;-> (682 197 30 66 2 8 1 1 2 1 1 1 1 1 1 1 1 1 1 1)
+(rand-sum 1000 20)
+;-> (98 780 23 78 6 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1)
+
+Quindi la distribuizione degli addendi non è uniforme.
+
+La distribuzione non è uniforme e il fenomeno è una conseguenza diretta dell'algoritmo.
+Il problema è che scegliamo ogni addendo casualmente tra 1 e il massimo consentito, senza considerare quanti addendi rimangono da generare.
+Di conseguenza, le prime estrazioni possono essere molto grandi e lasciano pochissimo spazio agli addendi successivi.
+Quando 'max-val' diventa 1, tutti gli addendi rimanenti sono necessariamente uguali a 1.
+
+Per esempio, con N = 1000 e K = 20, la prima estrazione può arrivare fino a 981.
+Una soluzione è quella di scegliere le separazioni casualmente.
+Immaginiamo di disporre N unità in fila. Ci sono (N-1) posizioni nelle quali possiamo inserire dei separatori.
+Per ottenere K addendi dobbiamo scegliere esattamente (K-1) separatori distinti.
+Esempio con N = 12, K = 4:
+
+Unità:       1 2 3 | 4 5 | 6 7 8 9 | 10 11 12
+Separazioni:        3     5         9
+Addendi:     (3 2 4 3)
+
+Se scegliamo uniformemente a caso le posizioni dei separatori, otteniamo una distribuzione uniforme su tutte le possibili combinazioni ordinate di addendi positivi.
+Usiamo le posizioni di separazione tra le unita', ma il calcolo corretto richiede di rappresentare i separatori come posizioni cumulative degli addendi.
+Possiamo usare l'algoritmo di Floyd per estrarre (K-1) posizioni distinte senza dover effettuare ripetuti tentativi.
+
+(define (rand-sum N K)
+  (local (cuts out j candidate prev p)
+    (setq cuts '())
+    (setq out '())
+    ; Verifica dei parametri
+    (if (and (>= N K) (> K 0))
+      (begin
+        ; Estrae K-1 posizioni distinte tra 1 e N-1
+        (for (j (- N K) (- N 2))
+          (setq candidate (+ (rand (+ j 1)) 1))
+          ; Evita eventuali duplicati
+          (if (member candidate cuts)
+              (setq candidate (+ j 1)))
+          (push candidate cuts -1))
+        ; Ordina le posizioni estratte
+        (setq cuts (sort cuts))
+        ; Calcola gli addendi dalle differenze
+        (setq prev 0)
+        (dolist (p cuts)
+          (push (- p prev) out -1)
+          (setq prev p))
+        ; Ultimo addendo
+        (push (- N prev) out -1)
+        out)
+      nil)))
+
+Proviamo:
+
+Errore:
+(setq res (collect (rand-sum 30 3) 20))
+;-> ((11 3 16) (3 18 9) (9 2 19) (17 9 4) (12 3 15) (3 22 5) (15 10 5)
+;->  (17 10 3) (10 18 2) (12 12 6) (6 2 22) (12 11 7) (19 7 4) (11 5 14)
+;->  (3 11 16) (5 9 16) (6 2 22) (2 8 20) (6 22 2) (11 1 18))
+
+(map (fn(x) (apply + x)) res)
+;-> (30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30 30)
+
+(rand-sum 10 10)
+;-> (1 1 1 1 1 1 1 1 1 1)
+
+(rand-sum 10 9)
+;-> (1 1 1 2 1 1 1 1 1)
+
+(rand-sum 1000 20)
+;-> (46 10 31 38 108 189 4 10 25 110 24 136 88 6 7 6 63 1 59 39)
+(rand-sum 1000 20)
+;-> (21 209 152 5 15 92 123 5 33 56 16 19 33 3 2 127 22 27 18 22)
+(apply + (rand-sum 1001 21))
+;-> 1001
+
+Questo algoritmo ha i seguenti vantaggi:
+- Ogni possibile sequenza di K interi positivi con somma N ha la stessa probabilità.
+- Non si producono addendi nulli.
+- Non si producono duplicati nelle posizioni di separazione.
+- Il numero di estrazioni casuali è sempre esattamente (K-1).
+
+Nota:
+Uniforme significa che tutte le combinazioni ordinate complete hanno la stessa probabilità.
+Non significa che ciascun singolo addendo abbia una distribuzione uniforme.
+Per esempio, con N = 1000 e K = 20, il primo addendo non ha la stessa probabilita di valere 1, 2, 3, ecc.
+È proprio questa distinzione che permette di ottenere una distribuzione uniforme delle composizioni senza favorire artificialmente gli addendi iniziali.
+
+
+-------------------
+Numeri autodefiniti
+-------------------
+
+Determinare la sequenza dei numeri naturali N che soddisfano la seguente proprietà:
+la prima cifra di N è il numero di zeri nella rappresentazione decimale) di N,
+la seconda cifra è il numero di unità,
+la terza, il numero di due,
+la quarta, il numero di tre,
+la quinta, il numero di quattro,
+la sesta, il numero di cinque,
+la settima, il numero di sei,
+...
+e, infine, l'ultima è il numero totale di cifre distinte di N.
+
+Ogni numero della sequenza deve avere almeno 5 cifre.
+Infatti la prima cifra (numero di zeri) deve valere almeno 1 per essere un numero valido (es. 03 non è valido).
+Supponiamo che il numero sia: 1a
+Al posto di della cifra 'a' mettiamo subito il valore 0.
+Ma se 0 fosse l'ultima cifra, dovrebbe rappresentare la lunghezza totale del numero.
+Poichè nessun numero ha lunghezza 0, dobbiamo aggiungere un'altra cifra al numero: 10b
+Assegniamo a 'b' il valore 3 (che è il numero di cifre distinte del numero): 103
+Comunque il numero 103 non appartiene alla sequenza:
+  1 zero      --> (corretto)
+  0 uno       --> (errato), perchè abbiamo 1 uno.
+  3 cifre distinte --> corretto
+Quindi numeri che iniziano con 10... non sono possibili.
+Neanche i numeri 11... sono possibili (perchè abbiamo 2 uno).
+Allora proviamo 12...
+Possiamo mettere subito un 1: 121..
+Poi uno 0: 1210.
+E infine un 4 (numero di cifre distinte): 12104.
+Il numero 12104 è il più piccolo numero della serie.
+  1 zero  --> (corretto)
+  2 uno   --> (corretto)
+  1 due   --> (corretto)
+  0 tre   --> (corretto)
+  4 cifre distinte   --> (corretto)
+
+(define (int-list num)
+"Convert an integer to a list of digits"
+  (if (zero? num) '(0)
+  (let (out '())
+    (while (!= num 0)
+      (push (% num 10) out)
+      (setq num (/ num 10))) out)))
+
+(define (check? num)
+  (local (len nums lst unici)
+    ; lista delle cifre del numero
+    (setq lst (int-list num))
+    ; numero di cifre distinte del numero
+    (setq unici (length (unique lst)))
+    ; lunghezza del numero
+    (setq len (length num))
+    ; numeri da cercare
+    (setq nums (sequence 0 (- len 2)))
+    ; verifica della proprietà
+    (and (= unici (lst -1)) (= (count nums lst) (chop lst)))))
+
+(define (check? num)
+  (let (lst (int-list num))
+    (and (= (length (unique lst)) (lst -1))
+         (= (count (sequence 0 (- (length num) 2)) lst) (chop lst)))))
+
+(define (seq limite)
+  (let (out '())
+    (for (num 10000 limite)
+      (if (check? num) (push num out -1)))
+    out))
+
+(time (println (seq 9999999)))
+;-> (12104 122014 130114 3022003 3103003)
+;-> 18543.936
+
+(time (println (seq 99999999)))
+;-> (12104 122014 130114 3022003 3103003 23110105)
+;-> 201294.901
+
+Questa sequenza non si trova su OEIS (dicembre 2026).
 
 ============================================================================
 

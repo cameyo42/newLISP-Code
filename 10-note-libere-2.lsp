@@ -4029,6 +4029,9 @@ Proviamo la nuova funzione con n lanci:
 
 La procedura di vonNeumann produce risultati equi.
 
+Se vogliamo ridurre al minimo il numero di lanci necessari per giungere alla decisione, lo schema sopra descritto può essere migliorato.
+Ad esempio, se si ottiene TT al primo lancio e CC al secondo, si può interrompere il gioco e dichiarare il risultato TESTA (CC seguito da TT verrebbe quindi chiamato CROCE).
+
 Nota: nella vita reale una moneta non è mai equa, questo è dovuto sia a motivi geometrici/fisici della moneta stessa, sia al modo con cui vengono eseguite le prove (lancio e cattura della moneta oppure rotazione della moneta su un piano). Quindi sarebbe meglio usare la procedura di vonNeumann o utilizzare un generatore di numeri casuali per ottenere una probabilità equa.
 
 Nota: analizziamo il lancio e la cattura di una moneta. Si consideri una moneta, lanciata dalla posizione "testa" per un certo numero di volte, che gira testa-croce attraverso l'aria (con tempi diversi):

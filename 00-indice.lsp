@@ -3871,6 +3871,11 @@ NOTE LIBERE 41
   Struttura autoreferenziale
   Le tre urne
   Numeri più piccoli con somma cifre N
+  Proporzione mista
+  Matrice con somma delle righe e delle colonne non negative
+  Anguria che dimagrisce
+  Somma N con K numeri casuali
+  Numeri autodefiniti
 
 PROBLEMI SUI DADI
 =================
