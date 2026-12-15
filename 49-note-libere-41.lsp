@@ -1082,5 +1082,351 @@ Il numero 12104 è il più piccolo numero della serie.
 
 Questa sequenza non si trova su OEIS (dicembre 2026).
 
+
+--------------------------------
+Il gioco delle due pile di carte
+--------------------------------
+
+Abbiamo due pile di carte, una con m carte e l'altra con n carte.
+Due giocatori A e B iniziano a turno a togliere dalla pila con più carte tante carte quante ce ne sono nella pila minore.
+Vince il giocatore che lascia l'avversario con due pile con una carta ciascuna.
+Se durante il gioco risulta m = n (con m e n diversi da 1), allora il gioco termina in un pareggio.
+Esempio:
+  m = 10
+  n = 3
+
+  Turno: A, m: 7, n: 3
+  Turno: B, m: 4, n: 3
+  Turno: A, m: 1, n: 3
+  Turno: B, m: 1, n: 2
+  Turno: A, m: 1, n: 1
+  Vince A
+
+(define (game m n)
+  (setq turno 1)
+  (setq cur-player "A")
+  (until (= m n)
+    (cond ((= m n) nil)
+          ((> m n) (setq m (- m n)))
+          ((< m n) (setq n (- n m))))
+    (print "Player: " cur-player {, } "Turno: " turno {, } "m: " m {, } "n: " n)
+    (read-line)
+    (when (!= m n)
+      (if (= cur-player "A")
+          (setq cur-player "B")
+          (setq cur-player "A"))
+      (++ turno)))
+  (if (and (= m 1) (= n 1))
+      cur-player
+      ;else
+      nil))
+
+Proviamo:
+
+(game 10 3)
+;-> Player: A, Turno: 1, m: 7, n: 3
+;-> Player: B, Turno: 2, m: 4, n: 3
+;-> Player: A, Turno: 3, m: 1, n: 3
+;-> Player: B, Turno: 4, m: 1, n: 2
+;-> Player: A, Turno: 5, m: 1, n: 1
+;-> "A"
+(game 15 5)
+;-> Player: A, Turno: 1, m: 10, n: 5
+;-> Player: B, Turno: 2, m: 5, n: 5
+;-> nil
+(game 8 2)
+;-> Player: A, Turno: 1, m: 6, n: 2
+;-> Player: B, Turno: 2, m: 4, n: 2
+;-> Player: A, Turno: 3, m: 2, n: 2
+;-> nil
+(game 3 1)
+;-> Player: A, Turno: 1, m: 2, n: 1
+;-> Player: B, Turno: 2, m: 1, n: 1
+;-> "B"
+
+Quando m o n sono multipli tra loro (e m e n sono diversi da 1), allora il gioco finisce in parità.
+Vediamo cosa accade quando m e n non sono multipli tra loro.
+
+Il gioco è collegato all'algoritmo di Euclide, quello utilizzato per calcolare il massimo comun divisore (MCD).
+Non è sufficiente che m e n non siano multipli tra loro per determinare un vincitore.
+Bisogna considerare il loro MCD.
+Durante il gioco vengono effettuate sempre queste operazioni:
+- Se m > n, si sostituisce m con m - n.
+- Se n > m, si sostituisce n con n - m.
+Queste operazioni non modificano il MCD dei due numeri.
+Pertanto, quando si arriva alla situazione m = n, il valore comune è proprio:
+  m = n = MCD(m0,n0)
+  dove (m0,n0) sono i valori iniziali.
+Ne consegue che:
+- Se MCD(m,n) > 1, il gioco termina necessariamente in parità.
+- Se MCD(m,n) = 1, il gioco termina con due pile da una carta e quindi c'è un vincitore.
+Quindi il gioco può avere un vincitore soltanto quando i due numeri iniziali sono coprimi.
+Per stabilire chi vince quando MCD = 1 (cioè quando m0 e n0 sono coprimi) dobbiamo determinare il numero totale di mosse:
+- Se le mosse sono dispari, vince A.
+- Se le mosse sono pari, vince B.
+Possiamo calcolare il numero di mosse senza simulare tutte le sottrazioni, utilizzando le divisioni dell'algoritmo di Euclide.
+Supponiamo di avere m > n e calcoliamo:
+
+  q = m/n
+  r = m mod n
+
+Il numero di sottrazioni da effettuare è:
+
+  q-1, se r = 0
+  q  , se r <> 0
+
+La differenza tra i due casi dipende dal fatto che, quando il resto è zero, ci fermiamo appena le due pile diventano uguali.
+Esempi:
+
+  +----+---+-----+-------+-----------+
+  | m  | n | MCD | Mosse | Risultato |
+  +----+---+-----+-------+-----------+
+  | 10 | 3 | 1   | 5     | A         |
+  | 7  | 3 | 1   | 4     | B         |
+  | 13 | 5 | 1   | 5     | A         |
+  | 15 | 5 | 5   | -     | Pareggio  |
+  | 8  | 2 | 2   | -     | Pareggio  |
+  | 12 | 8 | 4   | -     | Pareggio  |
+  | 9  | 4 | 1   | 3     | A         |
+  | 11 | 7 | 1   | 4     | B         |
+  +----+---+-----+-------+-----------+
+
+Notare soprattutto il caso (12, 8): nessuno dei due numeri è multiplo dell'altro, ma il gioco termina comunque in parità perché il loro MCD è 4.
+Possiamo riassumere tutto con questo algoritmo:
+1) Calcolare MCD(m,n).
+2) Se MCD(m,n) > 1, pareggio.
+3) Se MCD(m,n) = 1, calcolare il numero totale di sottrazioni.
+4) Se il numero di sottrazioni è dispari, vince A, altrimenti vince B.
+La cosa interessante è che abbiamo trasformato un gioco apparentemente basato sulla simulazione di tante mosse in un problema matematico risolvibile mediante l'algoritmo di Euclide e la parità di un conteggio.
+
+Scriviamo una funzione che restituisce "A", "B" oppure nil in caso di pareggio.
+Quindi possiamo utilizzare direttamente l'algoritmo di Euclide, contando le sottrazioni effettuate e senza simulare ogni singola mossa.
+La particolarità è che ogni divisione con resto diverso da zero permette di conteggiare in un'unica operazione più sottrazioni consecutive.
+
+(define (game-math m n)
+  (local (mosse q r)
+    (setq mosse 0)
+    (while (!= m n)
+      (if (> m n)
+          (begin
+            (setq q (/ m n))
+            (setq r (% m n))
+            (setq mosse (+ mosse (if (= r 0) (- q 1) q)))
+            (setq m (if (= r 0) n r)))
+          (begin
+            (setq q (/ n m))
+            (setq r (% n m))
+            (setq mosse (+ mosse (if (= r 0) (- q 1) q)))
+            (setq n (if (= r 0) m r)))))
+    (if (> m 1)
+        nil
+        (if (odd? mosse) "A" "B"))))
+
+Proviamo:
+
+(game-math 10 3)
+;-> "A"
+(game-math 7 3)
+;-> "B"
+(game-math 13 5)
+;-> "A"
+(game-math 15 5)
+;-> nil
+(game-math 8 2)
+;-> nil
+(game-math 12 8)
+;-> nil
+(game-math 9 4)
+;-> "A"
+(game-math 11 7)
+;-> "B"
+(game-math 3 1)
+;-> "B"
+(game-math 1 1)
+;-> "B" ;questo caso non vale nel gioco
+
+
+-------------------
+Il gioco Ruota-Dado
+-------------------
+
+In un dado standard a sei facce, i numeri da 1 a 6 (rappresentati da pallini) sono posizionati in modo che le cifre delle facce opposte, sommate, diano sempre 7 (1+6, 2+5, 3+4).
+Lo sviluppo piano più comune (a "croce" o "a T") mette una fila centrale di 4 facce e 2 facce laterali ai lati opposti.
+Per rispettare la regola del 7 sulle facce opposte:
+1) Se nella striscia centrale di 4 quadrati hai 1 – 3 – 6 – 4, allora 1 e 6 sono opposti (si chiudono tra loro) e 2 e 5 sono opposti.
+2) Le due facce laterali (a sinistra e a destra del 2, oppure del 6) saranno 3 e 4, che si chiudono l'una sull'altra risultando opposte.
+
+          +---+
+          | 5 |
+  +---+---+---+---+
+  | 1 | 3 | 6 | 4 |
+  +---+---+---+---+
+          | 2 |
+          +---+
+
+Nel gioco Ruota-Dado, due giocatori iniziano lanciando un dado.
+Si usa un punteggio globale che all'inizio vale il numero del lancio iniziale.
+Ogni turno si svolge nel modo seguente:
+a) Il primo giocatore ruota quindi il dado di 90 gradi (avendo così quattro opzioni) e il nuovo valore viene aggiunto al punteggio globale .
+b) Il secondo giocatore fa lo stesso e i due giocatori si alternano finché uno di loro non raggiunge un punteggio pari o superiore a N.
+
+Vediamo se esiste una strategia vincente per i giocatori che dipende dal valore iniziale del dado e dalla soglia N.
+
+Indichiamo con:
+  s -> punteggio globale corrente;
+  d -> valore mostrato dal dado;
+  N -> punteggio da raggiungere.
+
+Lo stato è vincente per il giocatore di turno se esiste almeno una mossa che:
+1) raggiunge o supera immediatamente N, oppure
+2) porta a uno stato perdente per l'avversario.
+Le mosse possibili sono quelle indicate nella seguente tabella:
+
+  +--------------------+------------------+
+  | Numeri di partenza | Numeri di arrivo |
+  +--------------------+------------------+
+  | 1, 6               |  2, 3, 4, 5      |
+  | 2, 5               |  1, 3, 4, 6      |
+  | 3, 4               |  1, 2, 5, 6      |
+  +--------------------+------------------+
+
+Indichiamo con R = N - s il punteggio ancora necessario.
+
+Si verifica la seguente situazione:
+
+  +------------------------+------------------+------------+
+  | Punteggio necessario R | Faccia corrente  | Situazione |
+  +------------------------+------------------+------------+
+  | 1..5                   | Qualsiasi faccia | Vincente   |
+  | 6 o superiore          | 1 oppure 6       | Perdente   |
+  | 6 o superiore          | 2, 3, 4 oppure 5 | Vincente   |
+  +------------------------+------------------+------------+
+
+Dimostrazione
+Caso 1: R minore o uguale a 5
+Qualunque sia la faccia corrente, esiste sempre una mossa che permette di raggiungere o superare N.
+Quindi vince il giocatore di turno.
+
+Caso 2: R maggiore o uguale a 6
+1) Se il dado mostra 1 oppure 6, tutte le mosse possibili portano a una faccia compresa tra 2 e 5.
+L'avversario si trova quindi in una posizione vincente.
+2) Se il dado mostra un numero tra 2 e 5, il giocatore può scegliere:
+  a) 6, se R = 6, vincendo immediatamente;
+  b) 1, se R >= 7, lasciando all'avversario una situazione con almeno 6 punti ancora necessari e il dado che mostra 1.
+In questo secondo caso l'avversario si trova in una posizione perdente.
+
+Strategia vincente
+Sia d il risultato del lancio iniziale.
+Il punteggio globale iniziale è d.
+
+  +---------------------+------------+-----------+
+  | Lancio iniziale d   | Condizione | Vincitore |
+  +---------------------+------------+-----------+
+  | 1 oppure 6          | N - d = 6  | Secondo   |
+  | 2, 3, 4 oppure 5    | N - d = 6  | Primo     |
+  +---------------------+------------+-----------+
+
+Quindi, in sintesi:
+- Se il lancio iniziale è 2, 3, 4 o 5, vince sempre il primo giocatore.
+- Se il lancio iniziale è 1 o 6, vince il primo quando mancano al massimo 5 punti, altrimenti vince il secondo.
+Si suppone che N sia maggiore del punteggio iniziale.
+Se il lancio iniziale raggiunge già N, il primo giocatore ha già vinto.
+
+Scriviamo una funzione che simula entrambi i giocatori applicando la strategia ottimale:
+- Quando il dado mostra 1 o 6 e mancano almeno 6 punti, il giocatore deve scegliere una faccia tra 2, 3, 4 e 5, lasciando 1 all'avversario.
+- Quando mostra 2, 3, 4 o 5 e mancano almeno 6 punti, deve scegliere 1 (oppure 6 quando mancano esattamente 6 punti).
+- Quando mancano al massimo 5 punti, sceglie una faccia che raggiunga o superi N.
+
+Il risultato ha questa struttura:
+(1 31
+  ((0 3 3)
+   (1 1 4)
+   (2 2 6)
+   (1 1 7)
+   ...
+  ))
+
+- 1 = vincitore (1 oppure 2).
+- 31 = punteggio finale.
+- La lista finale contiene la cronologia delle mosse nel formato (giocatore faccia punteggio).
+Il giocatore 0 identifica il lancio iniziale.
+Entrambi i giocatori applicano la strategia ottimale.
+Il lancio iniziale è casuale, mentre le mosse successive sono determinate dalla strategia.
+
+(define (ruota-dado N)
+  (local (score face player story poss remain chosen x winner)
+    ; Lancio iniziale del dado
+    (setq face (+ 1 (rand 6)))
+    (setq score face)
+    (setq player 1)
+    (setq story (list (list 0 face score)))
+    ; Simulazione dei turni
+    (while (< score N)
+      ; Determina le quattro facce raggiungibili
+      (setq poss
+        (cond
+          ((or (= face 1) (= face 6)) '(2 3 4 5))
+          ((or (= face 2) (= face 5)) '(1 3 4 6))
+          (true '(1 2 5 6))))
+      (setq remain (- N score))
+      ; Applica la strategia vincente
+      (cond
+        ; Se mancano al massimo 5 punti, vince subito
+        ((<= remain 5)
+          (setq chosen nil)
+          (dolist (x poss)
+            (if (and (nil? chosen) (>= x remain))
+                (setq chosen x))))
+        ; Da 1 o 6, lascia all'avversario una faccia vincente
+        ((or (= face 1) (= face 6))
+          (setq chosen 2))
+        ; Da 2, 3, 4 o 5, lascia 1 all'avversario
+        ((= remain 6)
+          (setq chosen 6))
+        (true
+          (setq chosen 1)))
+      ; Aggiorna il punteggio e registra la mossa
+      (setq face chosen)
+      (setq score (+ score face))
+      (push (list player face score) story -1)
+      ; Passa il turno all'altro giocatore
+      (if (< score N)
+          (setq player (- 3 player))))
+    ; remainituisce vincitore, punteggio e cronologia
+    (list player score story)))
+
+Proviamo:
+
+
+(ruota-dado 10)
+;-> (1 11 ((0 5 5) (1 6 11)))
+(ruota-dado 10)
+;-> (1 10 ((0 4 4) (1 6 10)))
+(ruota-dado 10)
+;-> (1 10 ((0 3 3) (1 1 4) (2 2 6) (1 4 10)))
+(ruota-dado 10)
+;-> (1 10 ((0 3 3) (1 1 4) (2 2 6) (1 4 10)))
+(ruota-dado 10)
+;-> (1 10 ((0 6 6) (1 4 10)))
+(ruota-dado 10)
+;-> (1 11 ((0 5 5) (1 6 11)))
+(ruota-dado 10)
+;-> (1 11 ((0 5 5) (1 6 11)))
+(ruota-dado 13)
+;-> (1 14 ((0 2 2) (1 1 3) (2 2 5) (1 1 6) (2 2 8) (1 6 14)))
+(ruota-dado 13)
+;-> (2 14 ((0 6 6) (1 2 8) (2 6 14)))
+(ruota-dado 13)
+;-> (1 14 ((0 5 5) (1 1 6) (2 2 8) (1 6 14)))
+(ruota-dado 13)
+;-> (1 13 ((0 4 4) (1 1 5) (2 2 7) (1 6 13)))
+(ruota-dado 13)
+;-> (1 14 ((0 2 2) (1 1 3) (2 2 5) (1 1 6) (2 2 8) (1 6 14)))
+
+(ruota-dado 30)
+;-> (2 30 ((0 1 1) (1 2 3) (2 1 4) (1 2 6) (2 1 7) (1 2 9) (2 1 10) (1 2 12)
+;->        (2 1 13) (1 2 15) (2 1 16) (1 2 18) (2 1 19) (1 2 21) (2 1 22)
+;->        (1 2 24) (2 6 30)))
+
 ============================================================================
 

@@ -3876,6 +3876,8 @@ NOTE LIBERE 41
   Anguria che dimagrisce
   Somma N con K numeri casuali
   Numeri autodefiniti
+  Il gioco delle due pile di carte
+  Il gioco Ruota-Dado
 
 PROBLEMI SUI DADI
 =================
