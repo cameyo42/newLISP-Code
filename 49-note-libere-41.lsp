@@ -45,7 +45,7 @@ Digital clock primes.
 ;->  "000019" "000023" "000029" "000031" "000037" "000041" "000043"
 ;->  ...
 ;->  "235559" "235601" "235607" "235621" "235723" "235747" "235751"
-;->  "235811" "235813" "235849" "235901" "235919" "235927" "235951") 
+;->  "235811" "235813" "235849" "235901" "235919" "235927" "235951")
 
 (length primi)
 ;-> 7669
@@ -137,8 +137,8 @@ Vediamo due metodi e calcoliamo la lunghezza di ogni laccio.
   \    /
    |  |
    A  B         A
-     /           \ 
-    /             \  
+     /           \
+    /             \
    O--O    +       \
      /              \
     /                \
@@ -193,7 +193,7 @@ Se i lingotti vengono gettati in acqua, la superficie del lago si alzerà o si a
 
 Soluzione
 ---------
-L'acqua del lago si abbasserà. 
+L'acqua del lago si abbasserà.
 È vero che, quando si butta in acqua l'oro, il volume del lago tende ad aumentare, ma bisogna tenere conto del fatto che la chiatta si è alleggerita, e quindi pescherà di meno, spostando un minor volume di liquido.
 Si tratta del Principio di Archimede.
 Finché è depositato sulla chiatta l'oro contribuisce al pescaggio con il suo peso e sposta il volume d'acqua che corrisponde al suo peso stesso. Quando viene gettato in acqua, invece, sposta una quantità di liquido in proporzione del suo volume, cioè considerevolmente di meno, visto che si tratta di un materiale di peso specifico elevato (maggiore di quello dell'acqua).
@@ -673,7 +673,7 @@ Inoltre, se una riga o una colonna viene invertita due volte, è come se non fos
 Pertanto, lo stato di ogni riga è "invertito un numero dispari di volte" o "invertito un numero pari di volte", e ne consegue che il numero di stati della matrice non può superare 2^(M+N).
 L'idea più ovvia è quella di trovare la riga o la colonna con la maggior somma negativa e invertirla.
 Questo metodo funziona in base al seguente motivo:
-Consideriamo la somma S di tutti gli elementi della matrice. 
+Consideriamo la somma S di tutti gli elementi della matrice.
 Se prendiamo una linea (riga o colonna) con somma -x e la invertiamo, allora la somma S aumenta di 2x.
 Poiché ci sono solo un numero finito di stati possibili si deve raggiungere un punto in cui nessuna somma di riga e di colonna è negativa.
 
@@ -774,7 +774,7 @@ M1
 ; in una matrice con somme di righe e colonne non-negative
 (define (solve matrix show)
   (let (minimo (min-row-col matrix))
-    (when show 
+    (when show
         (println (sums-row-col matrix))
         (println "minimo: " minimo))
     (until (= (minimo 0) "stop")
@@ -783,7 +783,7 @@ M1
           ;else
           (setq matrix (change-col-sign matrix (minimo 1))))
       (setq minimo (min-row-col matrix))
-      (when show 
+      (when show
           (println (sums-row-col matrix))
           (println "minimo: " minimo)))
     matrix))
@@ -1427,6 +1427,500 @@ Proviamo:
 ;-> (2 30 ((0 1 1) (1 2 3) (2 1 4) (1 2 6) (2 1 7) (1 2 9) (2 1 10) (1 2 12)
 ;->        (2 1 13) (1 2 15) (2 1 16) (1 2 18) (2 1 19) (1 2 21) (2 1 22)
 ;->        (1 2 24) (2 6 30)))
+
+
+------------------------------------
+Mano vincente nel Poker all'italiana
+------------------------------------
+
+Nel poker all'italiana si possono cambiare da 0 a 4 carte una sola volta durante la mano, subito dopo il primo giro di puntate.
+Il limite massimo è 4: a differenza della variante americana (Five Card Draw), nel regolamento italiano tradizionale non si possono cambiare tutte e 5 le carte contemporaneamente.
+Motivazione tecnica: si gioca con un mazzo ridotto (la formula è 11 meno il numero di giocatori, ad esempio dal 7 all'Asso se si gioca in 4): limitare il cambio a 4 carte evita che il mazzo si esaurisca prima che tutti abbiano pescato.
+
+Supponendo che al massimo esistano 6 giocatori, esiste un insieme di carte (5 alla prima mano + 4 del cambio) che assicurano la vittoria al 100%?
+
+Soluzione
+---------
+Si.
+Supponiamo che alla prima mano si hanno quattro 9 e un Asso.
+Scartando i quattro 9 e pescando tre Assi e un'altra carta qualunque, otteniamo una mano incincibile.
+Infatti, bloccando (in gergo si dice 'blocker') tutti i 9 (perché li hai scartati tu e non rientrano in gioco) e tutti gli Assi (perché li hai in mano), si impedisce a chiunque di fare una Scala Reale che includa un 9 o un Asso.
+Adesso siamo sicuri che il poker d'Assi vince sempre, perchè nessuno può fare scala reale.
+Verifica in base al numero di giocatori:
+In 2 giocatori: mazzo dal 9 all'Asso (9, 10, J, Q, K, A). Ogni scala ha bisogno del 9 (o Asso). Vincita al 100%!
+In 3 giocatori: mazzo dall'8 all'Asso (8, 9, 10, J, Q, K, A). Ogni scala ha bisogno del 9 (o Asso). Vincita al 100%!
+In 4 giocatori: mazzo dal 7 all'Asso (7, 8, 9, 10, J, Q, K, A). Ogni scala ha bisogno del 9 (o Asso). Vincita al 100%!
+In 5 giocatori: mazzo dal 6 all'Asso (6, 7, 8, 9, 10, J, Q, K, A). Ogni scala ha bisogno del 9 (o Asso). Vincita al 100%!
+In 6 giocatori: mazzo dal 5 all'Asso (5, 6, 7, 8, 9, 10, J, Q, K, A). Ogni scala ha bisogno del 9 (o Asso). Vincita al 100%!
+
+Un'altra mano vincente al 100%:
+Nella prima mano si hanno Quattro 8 e un Re.
+Scartare i quattro 8 e pescare gli altri tre Re e un Asso.
+Nessuno può battere il poker di Re, perchè le scale reali (massime e minime sono tutte bloccate)
+
+
+----------------
+Il gioco del PIP
+----------------
+
+Consideriamo una fila di N caselle vuote e due giocatori, A e B, che giocano alternativamente.
+A ogni turno, il giocatore di turno scrive in una casella vuota una lettera:
+- P
+- I
+Vince il primo giocatore che riesce a formare la parola PIP in tre caselle consecutive.
+Se tutte le caselle vengono occupate senza formare la parola, la partita termina in pareggio.
+1) La configurazione vincente: la fossa
+Una configurazione particolarmente importante è:
+
+  P _ _ P
+
+Chi riesce a realizzarla ha praticamente vinto.
+Infatti, consideriamo le possibili mosse dell'avversario.
+Caso 1: l'avversario scrive I nella prima casella vuota.
+
+  P I _ P
+
+Il giocatore può scrivere P nella seconda casella:
+
+  P I P P
+
+Si è formata la parola PIP.
+
+Caso 2: l'avversario scrive P nella prima casella vuota.
+
+  P P _ P
+
+Il giocatore può scrivere I nella seconda casella:
+
+  P P I P
+
+Anche in questo caso si è formata la parola PIP.
+Il ragionamento è identico se l'avversario occupa per prima la seconda casella vuota.
+
+Pertanto:
+La configurazione P _ _ P garantisce la vittoria al giocatore che l'ha realizzata.
+La chiameremo 'fossa'.
+
+2) Quando vince A: N dispari e N >= 7
+Quando N è dispari, A può sfruttare la presenza di una casella centrale.
+a) Il caso N = 7
+A comincia scrivendo P nella casella centrale:
+
+  _ _ _ P _ _ _
+
+Indipendentemente dalla risposta di B, A può giocare nell'estremità più lontana dalla casella scelta da B, cercando di costruire una fossa.
+Una volta realizzata la fossa, B non può evitare la sconfitta.
+Infatti, se B gioca all'interno della fossa, A completa PIP e se B gioca fuori dalla fossa, A conserva la minaccia e può aspettare che B sia costretto a intervenire.
+b) Il caso N dispari maggiore di 7
+La stessa strategia si generalizza.
+A può collocare inizialmente una P in una posizione sufficientemente lontana da entrambe le estremità, lasciando almeno quattro caselle libere da ciascun lato.
+Dopo la risposta di B, A sceglie il lato più favorevole e cerca di costruire una fossa con la propria prima P e una seconda P collocata a distanza di tre caselle.
+La presenza di spazio sufficiente permette ad A di mantenere la minaccia e costringere B a intervenire.
+Di conseguenza:
+A dispone di una strategia vincente per ogni N dispari maggiore o uguale a 7.
+
+3) Quando N è pari: la situazione di A**
+Quando N è pari, A non dispone della casella centrale.
+La strategia basata sulla simmetria delle caselle consente a B di rispondere alle mosse di A, mantenendo una situazione equilibrata.
+In particolare, quando A gioca, B può sempre trovare una risposta che impedisce ad A di ottenere una situazione nella quale tutte le mosse disponibili siano obbligatoriamente all'interno di fosse.
+Questo impedisce ad A di applicare la strategia vincente descritta per N dispari.
+Tuttavia, per N pari sufficientemente grande, B può a sua volta costruire una fossa e vincere.
+
+4) Quando vince B: N pari e N >= 16
+Per vincere, B deve collocare una P in una posizione sufficientemente lontana dalle estremità e dalla prima mossa di A.
+In questo modo B prepara la possibilità di costruire una fossa.
+La strategia deve però tenere conto del fatto che A potrebbe iniziare scrivendo I.
+Se A comincia con I, B non può collocare immediatamente P in una casella adiacente, perché deve evitare di permettere ad A di costruire una fossa.
+Serve quindi uno spazio maggiore per predisporre la propria strategia.
+
+5) Perché N = 14 non è sufficiente?
+Consideriamo 14 caselle numerate da 1 a 14.
+Supponiamo che A inizi scrivendo I nella posizione 7:
+
+  1  2  3  4  5  6  7  8  9 10 11 12 13 14
+  _  _  _  _  _  _  I  _  _  _  _  _  _  _
+
+La migliore risposta di B è scrivere P nella posizione 11:
+
+  _  _  _  _  _  _  I  _  _  _  P  _  _  _
+
+B minaccia di creare una fossa con una P nella posizione 14.
+A può però contrastare questa minaccia:
+- scrivendo I nella posizione 13;
+- oppure scrivendo I nella posizione 14;
+- oppure scrivendo P nella posizione 12.
+Se B tenta successivamente di creare una fossa con una P nella posizione 8, A può rispondere scrivendo P nella posizione 6, creando una propria minaccia vincente.
+Pertanto B non riesce a imporre la vittoria con 14 caselle.
+Con 16 caselle, invece, B dispone dello spazio aggiuntivo necessario per evitare queste contromosse e costruire la propria fossa.
+Di conseguenza B dispone di una strategia vincente per ogni N pari maggiore o uguale a 16.
+
+6) Classificazione dei risultati
+
+  +---------------------+-----------+
+  | Numero di caselle N | Vincitore |
+  +---------------------+-----------+
+  | 1-6                 | Pareggio  |
+  | 7                   | A         |
+  | 8                   | Pareggio  |
+  | 9                   | A         |
+  | 10                  | Pareggio  |
+  | 11                  | A         |
+  | 12                  | Pareggio  |
+  | 13                  | A         |
+  | 14                  | Pareggio  |
+  | 15                  | A         |
+  | 16                  | B         |
+  | 17                  | A         |
+  | 18                  | B         |
+  | 19                  | A         |
+  | 20                  | B         |
+  | ...                 | ...       |
+  +---------------------+-----------+
+
+La regola generale è:
+
+  N dispari e N >= 7   -->  A
+  N pari e N >= 16     -->  B
+  N < 7 oppure N < 16  -->  Pareggio
+
+L'elemento fondamentale del gioco è la fossa: P _ _ P
+Non è necessario completare immediatamente PIP: basta creare una configurazione dalla quale l'avversario non può più evitare la sconfitta.
+La differenza tra N pari e N dispari dipende dalla possibilità di sfruttare la posizione centrale.
+La differenza tra N = 14 e N = 16, invece, dipende dallo spazio necessario a B per predisporre una fossa senza offrire ad A una contromossa vincente.
+
+Nota: questo è un ragionamento strategico generico.
+I passaggi relativi alla generalizzazione per N dispari e alla strategia di B per N pari non costituiscono una dimostrazione completa: richiedono una verifica formale di tutte le possibili risposte dell'avversario.
+Per simulare correttamente il gioco, bisognererbbe utilizzare una strategia "minimax": a ogni turno il giocatore considera tutte le mosse possibili e sceglie quella che gli garantisce il risultato migliore, supponendo che anche l'avversario giochi perfettamente.
+
+Per verificare il ragionamento strategico scriviamo alcune funzioni che permettono di giocare interattivamente una partita a PIP.
+
+; Stampa la linea di caratteri con i relativi indici
+(define (print-board)
+  (println (join board))
+  (println (format fmt indexes)) '>)
+
+; Cambia giocatore (A -> B, B -> A)
+(define (change-player)
+  (cond ((= player "")  (setq player "A")) ; giocatore iniziale
+        ((= player "A") (setq player "B"))
+        ((= player "B") (setq player "A"))))
+
+; Gestisce l'input delle mosse
+(define (input)
+  (let ( (ok nil) (mossa "") (lettera "") (indice 0) )
+    (until ok
+      (print player ": 'Lettera' 'Indice' -> ")
+      (setq mossa (read-line))
+      (setq param (parse mossa))
+      (setf lettera (upper-case (param 0)))
+      (setf indice (int (param 1) 0 10))
+      (if (and (find lettera '("P" "I"))  ; lettera "P" o "I" ?
+               (>= indice 0) (< indice N) ; indice valido ?
+               (= (board indice) "  ."))  ; casella vuota ?
+          (setq ok true)
+          ; else
+          (begin
+            (println "Mossa non valida: " mossa)
+            (println "Lettera: P o I, Indice: 0.."(- N 1)" e casella vuota."))))
+    ; aggiorna la linea dei caratteri
+    (setq (board indice) (string "  " lettera))))
+
+; Verifica se il gioco è terminato
+(define (end-game?)
+  ; il gioco continua finche' non viene creato PIP o finiscono le caselle
+  (cond ((find "  P  I  P" (join board)) ;"PIP" creato
+          (setq winner player) true)
+        ((not (find "  ." board)) ; caselle vuote terminate
+          (setq winner "draw") true)
+        (true nil))) ; il gioco continua
+
+; Permette di giocare una partita interattiva a PIP
+(define (pip-game N)
+  (setq board (dup "  ." N true))
+  (setq indexes (sequence 0 (- N 1)))
+  (setq fmt (dup "%3d" N))
+  (setq winner nil)
+  (setq player "")
+  (until (end-game?)
+    (change-player)
+    (print-board)
+    (input))
+  (print-board)
+  (println "Winner: " winner) '>)
+
+Proviamo:
+
+(pip-game 12)
+;->   .  .  .  .  .  .  .  .  .  .  .  .
+;->   0  1  2  3  4  5  6  7  8  9 10 11
+;-> A: 'Lettera' 'Indice' -> P 5
+;->   .  .  .  .  .  P  .  .  .  .  .  .
+;->   0  1  2  3  4  5  6  7  8  9 10 11
+;-> B: 'Lettera' 'Indice' -> P 8
+;->   .  .  .  .  .  P  .  .  P  .  .  .
+;->   0  1  2  3  4  5  6  7  8  9 10 11
+;-> A: 'Lettera' 'Indice' -> i 0
+;->   I  .  .  .  .  P  .  .  P  .  .  .
+;->   0  1  2  3  4  5  6  7  8  9 10 11
+;-> B: 'Lettera' 'Indice' -> a 2
+;-> Mossa non valida: a 2
+;-> Lettera: P o I, Indice: 0..11 e casella vuota.
+;-> B: 'Lettera' 'Indice' -> I 7
+;->   I  .  .  .  .  P  .  I  P  .  .  .
+;->   0  1  2  3  4  5  6  7  8  9 10 11
+;-> A: 'Lettera' 'Indice' -> P 6
+;->   I  .  .  .  .  P  P  I  P  .  .  .
+;->   0  1  2  3  4  5  6  7  8  9 10 11
+;-> Winner: A
+
+
+Versione compatta (32 righe):
+
+(define (print-board)
+  (println (join board) "\n" (format fmt indexes)) '>)
+(define (change-player)
+  (if (= player "A") (setq player "B") (setq player "A")))
+(define (input)
+  (let ( (ok nil) (mossa "") (lettera "") (indice 0) )
+    (until ok
+      (print player ": 'Lettera' 'Indice' -> ")
+      (setq mossa (read-line))
+      (setq param (parse mossa))
+      (setf lettera (upper-case (param 0)))
+      (setf indice (int (param 1) 0 10))
+      (if (and (find lettera '("P" "I")) (>= indice 0) (< indice N) (= (board indice) "  ."))
+          (setq ok true)
+          (println "Mossa non valida: " mossa "\n" "Lettera: P o I, Indice: 0.."(- N 1)" e casella vuota.")))
+    (setq (board indice) (string "  " lettera))))
+(define (end-game?)
+  (cond ((find "  P  I  P" (join board)) (setq winner player) true)
+        ((not (find "  ." board)) (setq winner "draw") true)
+        (true nil)))
+(define (pip-game N)
+  (setq board (dup "  ." N true))
+  (setq indexes (sequence 0 (- N 1)))
+  (setq fmt (dup "%3d" N))
+  (setq winner nil)
+  (setq player "B")
+  (until (end-game?)
+    (change-player)
+    (print-board)
+    (input))
+  (print-board)
+  (println "Winner: " winner) '>)
+
+
+---------------------------
+Il più piccolo vince (LUPI)
+---------------------------
+
+Una lotteria funziona nel modo seguente:
+N persone scelgono un numero intero positivo minore o uguale a un dato numero K (K può essere infinito).
+Chi sceglie il numero univoco più piccolo vince.
+Esempio:
+  N = 5
+  Persona     Numero
+    1     -->    1
+    2     -->    4
+    3     -->    1
+    4     -->    2
+    5     -->    3
+In questo caso vince il giocatore 4, perchè 2 è il numero univoco più piccolo (infatti 1 non vale perchè viene ripetuto due volte).
+
+Esiste una strategia per massimizzare le probabilità di vincita?
+
+Questo gioco è noto come 'Lowest Unique Positive Integer (LUPI)' e ha una soluzione di equilibrio ben studiata.
+
+Intuizioni di base
+------------------
+- Scegliere 1 è rischioso: vinci solo se sei l'unico a sceglierlo.
+Se tutti ragionano così, 1 viene scelto da molti e non vince nessuno.
+- Scegliere numeri alti è inutile: se il tuo numero è grande, basta che qualcuno più in basso sia univoco e tu perdi.
+- Quindi conviene randomizzare su un piccolo insieme di numeri bassi, con probabilità decrescenti.
+
+Strategia di equilibrio (giocatori razionali e identici)
+--------------------------------------------------------
+Il gioco è simmetrico: non esiste un numero "giusto" da scegliere in modo deterministico, perché se tutti lo facessero collasserebbero sullo stesso numero.
+L'equilibrio di Nash è una strategia mista: ogni giocatore sceglie il numero k con probabilità p(k), dove le probabilità:
+- sono decrescenti (1 è il più probabile, poi 2, 3, ...),
+- si azzerano oltre una certa soglia (circa N/2 o meno, a seconda della variante),
+- sono calibrate in modo che ogni numero dell'insieme dia la stessa probabilità di vincita.
+Per esempio con N = 3 la soluzione è nota: scegliere 1 con probabilità ~ 0.464, 2 e 3 con ~ 0,268 (valori approssimati).
+Per N più grande le probabilità si calcolano risolvendo un sistema di equazioni non lineari.
+Non esiste una formula chiusa, ma una condizione di equilibrio.
+Per N generico, p(k) si ottiene imponendo che tutti i numeri nel supporto {1,…,K} abbiano la stessa probabilità di vittoria (altrimenti un giocatore avrebbe convenienza a spostarsi).
+
+Una regola pratica che ne deriva: con N grande, il numero ottimale tende a essere dell'ordine di qualche unità, non di decine, e la distribuzione ha una coda che cala rapidamente.
+
+Strategia pratica
+-----------------
+La dimensione del gruppo cambia i calcoli:
+Con pochi giocatori dominano i numeri bassi.
+Con folle molto numerose, le strategie di equilibrio si spostano verso numeri più alti e vengono spesso modellate tramite distribuzioni di Poisson.
+Se non puoi calcolare l'equilibrio esatto:
+1. Scegli a caso tra i numeri piccoli, pesando di più i più bassi (es. 1 e 2 con probabilità maggiore, poi 3, 4, 5 con probabilità minore).
+2. Evita di essere prevedibile: qualunque scelta deterministica è sfruttabile.
+3. Se conosci la psicologia degli altri (ad esempio giocatori inesperti), conviene adattarsi: molte persone evitano l'1 pensando "lo sceglieranno tutti" o scelgono numeri "personali" (3, 7...). In quel caso un numero un po' più basso della media può battere l'equilibrio teorico.
+
+Conclusione
+-----------
+Non esiste una strategia deterministica vincente.
+La migliore in senso teorico è randomizzare con probabilità decrescenti sui primi numeri.
+La probabilità di vincita resta comunque circa 1/N per giocatore in equilibrio simmetrico (o poco meno, perché a volte non vince nessuno).
+
+; Calcola il numero univoco più piccolo da una lista di numeri interi (LUPI)
+(define (lupi lst)
+  (let ( (out nil) (valori (sort (unique lst))) (stop nil) )
+    (dolist (x valori stop)
+      (if (= (count (list x) lst) '(1))
+        (set 'out x 'stop true)))
+    out))
+
+(lupi '(2 4 5 3 2 5))
+;-> 3
+
+; Calcola il numero univoco più grande da una lista di numeri interi (HUPI)
+(define (hupi lst)
+  (let ( (out nil) (valori (sort (unique lst) >)) (stop nil) )
+    (dolist (x valori stop)
+      (if (= (count (list x) lst) '(1))
+        (set 'out x 'stop true)))
+    out))
+
+(hupi '(2 4 5 3 2 5))
+;-> 4
+
+Vediamo una simulazione con 6 strategie diverse + i numeri fissi da 1 a 9
+Quindi ci sono 15 giocatori.
+
+(define (simula N K iter show)
+  (local (stat stat2 lst num1 num2 num3 num4 num5 num6 win)
+    (setq stat (array 8 '(0))) ; 6 strategie
+    (setq stat2 (array 10 '(0))) ; numeri fissi 1..9
+    (for (i 1 iter)
+      ; numeri casuali da 1 a K scelti da (N - 15) persone
+      (setq lst (map (curry + 1) (rand K (- N 15))))
+      ; numero scelto con strategia: numero casuale compreso tra 1 e K/2
+      (setq num1 (+ (rand (/ K 2)) 1))
+      (push num1 lst)
+      ; numero scelto con strategia: numero = N + 1
+      (setq num2 (+ N 1))
+      (push num2 lst)
+      ; numero scelto con strategia: numero casuale compreso tra 1 e K
+      (setq num3 (+ (rand K) 1))
+      (push num3 lst)
+      ; numero scelto con strategia: numero casuale compreso tra 1 e N
+      (setq num4 (+ (rand N) 1))
+      (push num4 lst)
+      ; numero scelto con strategia: numero casuale compreso tra 1 e 10
+      (setq num5 (+ (rand 10) 1))
+      (push num5 lst)
+      ; numero scelto con strategia: numero = 5
+      (setq num6 5)
+      (push num6 lst)
+      ; aggiunge alla lista i numeri da 1 a 9
+      (setq lst (append lst '(1 2 3 4 5 6 7 8 9)))
+      ; calcolo vincitore
+      (setq win (lupi lst))
+      (when show (println num1 { } num2 { } num3 { } num4 { } num5 { } num6)
+                 (println win { } lst)
+                 (read-line))
+      (cond ((or (nil? win) (> win K)) (++ (stat 0))) ; nessun vincitore
+            ((and (> win 0) (< win 10)) (++ (stat2 win))) ; vince 1..9
+            ((= win num1) (++ (stat 1))) ; vince num1
+            ((= win num2) (++ (stat 2))) ; vince num2
+            ((= win num3) (++ (stat 3))) ; vince num3
+            ((= win num4) (++ (stat 4))) ; vince num4
+            ((= win num5) (++ (stat 5))) ; vince num5
+            ((= win num6) (++ (stat 6))) ; vince num6
+            (true (++ (stat 7))))) ; altro vincitore
+    (append stat stat2)))
+
+Proviamo:
+
+(simula 1000 10000 1e4)
+;-> (0 0 0 0 0 0 0 0 0 7937 1788 252 21 0 2 0 0 0)
+(simula 1000 1000 1e4)
+;-> (0 0 0 0 0 3 0 353 0 3228 2286 1551 1031 0 628 458 288 174)
+
+(simula 20 100 1e4)
+;-> (0 0 0 0 0 0 0 0 0 7890 1737 317 48 0 7 1 0 0)
+(simula 20 1000 1e4)
+;-> (0 0 0 0 0 0 0 0 0 8460 1423 115 2 0 0 0 0 0)
+(simula 20 10000 1e4)
+;-> (0 0 0 0 0 0 0 0 0 8597 1289 114 0 0 0 0 0 0)
+
+(simula 100 10000 1e4)
+;-> (0 0 0 0 0 0 0 0 0 8813 1143 43 1 0 0 0 0 0)
+(simula 100 1000 1e4)
+;-> (0 0 0 0 0 0 0 0 0 8220 1516 224 36 0 4 0 0 0)
+(simula 100 100 1e4)
+;-> (0 5 0 1 1 5 0 199 0 3591 2402 1497 955 0 635 360 214 135)
+(simula 100 20 1e4)
+;-> (4960 11 0 43 11 10 0 4218 0 93 108 103 102 0 73 87 92 89)
+
+Abbiamo 15 giocatori con strategie definite e (N-15) giocatori casuali.
+Inoltre, introducendo i nove numeri fissi da 1 a 9, abbiamo creato una sorta di competizione tra numeri che partono già con una presenza garantita.
+La funzione restituisce 18 valori:
+
+  +--------+-----------------------------------------------+
+  | Indici | Significato                                   |
+  +--------+-----------------------------------------------+
+  | 0      | Nessun vincitore o numero vincente non valido |
+  | 1      | Strategia num1                                |
+  | 2      | Strategia num2                                |
+  | 3      | Strategia num3                                |
+  | 4      | Strategia num4                                |
+  | 5      | Strategia num5                                |
+  | 6      | Strategia num6                                |
+  | 7      | Altri giocatori casuali                       |
+  | 8-17   | Numeri fissi da 0 a 9                         |
+  +--------+-----------------------------------------------+
+
+In realtà, gli ultimi dieci valori corrispondono agli indici di stat2: l'indice 0 non viene utilizzato.
+Per N = 1000, K = 10000 abbiamo il 79.37% di vittorie con il numero 1.
+Risultato: (0 0 0 0 0 0 0 0 0 7937 1788 252 21 0 2 0 0 0)
+La distribuzione delle vittorie dei numeri fissi è:
+
+  +--------+----------+-------------+
+  | Numero | Vittorie | Percentuale |
+  +--------+----------+-------------+
+  | 1      | 7937     | 79.37%      |
+  | 2      | 1788     | 17.88%      |
+  | 3      | 252      | 2.52%       |
+  | 4      | 21       | 0.21%       |
+  | 5      | 0        | 0%          |
+  | 6      | 2        | 0.02%       |
+  +--------+----------+-------------+
+
+Si osserva una distribuzione molto concentrata sui numeri più piccoli.
+Il motivo è semplice: abbiamo 985 giocatori casuali che scelgono tra 1 e 10000.
+La probabilità che un numero piccolo venga ripetuto è relativamente bassa.
+Il numero 1, quindi, rimane spesso univoco e vince.
+
+Il numero 5 non può mai vincere (errore di programmazione!)
+Abbiamo infatti due giocatori che scelgono sempre 5:
+- Il giocatore della strategia num6.
+- Il giocatore che sceglie il numero fisso 5.
+Quindi il numero 5 compare sempre almeno due volte.
+Di conseguenza, non può mai essere univoco.
+
+Vediamo cosa accade quando K diminuisce
+Consideriamo N = 100.
+
+  +-------+------------------+----------+----------+----------+
+  | K     | Nessun vincitore | Numero 1 | Numero 2 | Numero 3 |
+  +-------+------------------+----------+----------+----------+
+  | 10000 | 0%               | 88.13%   | 11.43%   | 0.43%    |
+  | 1000  | 0%               | 82.20%   | 15.16%   | 2.24%    |
+  | 100   | 0%               | 35.91%   | 24.02%   | 14.97%   |
+  | 20    | 49.60%           | 0.93%    | 1.08%    | 1.03%    |
+  +-------+------------------+----------+----------+----------+
+
+Quando K diminuisce, aumenta la probabilità che i numeri piccoli vengano ripetuti.
+Con K = 20 e N = 100, quasi la metà delle simulazioni non produce un vincitore valido.
+Aumentando la concentrazione delle scelte, diventa sempre più difficile trovare un numero univoco.
+I risultati suggeriscono che quando K è molto grande il numero 1 ha un vantaggio enorme, mentre quando K diminuisce il vantaggio si distribuisce progressivamente sui numeri successivi.
 
 ============================================================================
 

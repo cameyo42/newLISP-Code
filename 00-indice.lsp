@@ -3878,6 +3878,9 @@ NOTE LIBERE 41
   Numeri autodefiniti
   Il gioco delle due pile di carte
   Il gioco Ruota-Dado
+  Mano vincente nel Poker all'italiana
+  Il gioco del PIP
+  Il più piccolo vince (LUPI)
 
 PROBLEMI SUI DADI
 =================
