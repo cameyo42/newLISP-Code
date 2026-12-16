@@ -1064,6 +1064,8 @@ Funzione che calcola il valore atteso di un dado esplosivo con n facce:
 ;-> 9 5.6254875
 ;-> 10 6.1091211
 
+Vedi anche "Dadi super-esplosivi" su "Note libere 41".
+
 
 ---------------------------
 Trasformare due dadi in uno

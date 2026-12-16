@@ -1922,5 +1922,425 @@ Con K = 20 e N = 100, quasi la metà delle simulazioni non produce un vincitore 
 Aumentando la concentrazione delle scelte, diventa sempre più difficile trovare un numero univoco.
 I risultati suggeriscono che quando K è molto grande il numero 1 ha un vantaggio enorme, mentre quando K diminuisce il vantaggio si distribuisce progressivamente sui numeri successivi.
 
+
+------------------------------
+Numeri multipli dei fattoriali
+------------------------------
+
+Dato un numero intero positivo N trovare il più piccolo numero fattoriale multiplo di N.
+
+Sequenza OEIS A092495:
+Least factorial multiple of n.
+  1, 2, 6, 24, 120, 6, 5040, 24, 720, 120, 39916800, 24, 6227020800,
+  5040, 120, 720, 355687428096000, 720, 121645100408832000, 120, 5040,
+  39916800, 25852016738884976640000, 24, 3628800, 6227020800, 362880, 5040, ...
+
+(define (fact-i num)
+"Calculate the factorial of an integer number"
+  (if (zero? num)
+      1L
+      (let (out 1L)
+        (for (x 1L num)
+          (setq out (* out x))))))
+
+(length (fact-i 10000))
+;-> 35660
+
+(define (fact-mult N)
+  (if (= N 1) 1L
+  ;else
+  (local (out stop fatt)
+    (setq out nil)
+    (setq stop nil)
+    (for (i 0 10000 1 stop)
+      (setq fatt (fact-i i))
+      (when (zero? (% fatt N))
+          (setq out fatt)
+          (setq stop true)))
+    out)))
+
+(fact-mult 36)
+;-> 720L
+
+(fact-mult 37)
+;-> 13763753091226345046315979581580902400000000L
+
+(fact-mult 10)
+;-> 120L
+
+(map fact-mult (sequence 1 28))
+;-> (1L 2L 6L 24L 120L 6L 5040L 24L 720L 120L 39916800L 24L 6227020800L 5040L
+;->  120L 720L 355687428096000L 720L 121645100408832000L 120L 5040L
+;->  39916800L 25852016738884976640000L 24L 3628800L 6227020800L 362880L 5040L)
+
+
+-----------------
+Numeri di Kempner
+-----------------
+
+Il numero di Kempner è il più piccolo intero positivo k tale che n divida k!
+
+Sequenza A002034
+Kempner numbers: smallest positive integer k such that n divides k!.
+  1, 2, 3, 4, 5, 3, 7, 4, 6, 5, 11, 4, 13, 7, 5, 6, 17, 6, 19, 5, 7, 11,
+  23, 4, 10, 13, 9, 7, 29, 5, 31, 8, 11, 17, 7, 6, 37, 19, 13, 5, 41, 7,
+  43, 11, 6, 23, 47, 6, 14, 10, 17, 13, 53, 9, 11, 7, 19, 29, 59, 5, 61,
+  31, 7, 8, 13, 11, 67, 17, 23, 7, 71, 6, 73, 37, 10, 19, 11, 13, 79, 6,
+  9, 41, 83, 7, ...
+
+Esiste un metodo matematico molto più efficiente della forza bruta, basato sulla scomposizione in fattori primi di N e sulla formula di Legendre.
+
+Algoritmo
+1) Scomporre N in fattori primi.
+2) Per ogni fattore primo, trovare il minimo K che soddisfa la condizione di Legendre.
+3) Prendere il massimo dei K trovati.
+Non è necessario calcolare alcun fattoriale!
+
+Cerchiamo il più piccolo intero (K) tale che: N multiplo di K!
+Scomponiamo N in fattori primi:
+
+  N = p1^(a1) * p2^(a2) * ... * pm^(am)
+
+Per esempio: N = 72 = 2^3 * 3^2
+Perché N divida K!, ogni fattore primo p(i) deve comparire in K! almeno a(i) volte.
+
+Formula di Legendre
+L'esponente del fattore primo p nella scomposizione di K! è:
+
+  v_p(K!) = floor(K/p) + floor(K/p^2) + floor(K/p^3) + ...
+
+La somma termina quando p^j > K.
+
+Condizione di divisibilita'
+Affinchè N divida K!, ogni fattore primo di N deve comparire in K! almeno tante volte quante ne compaiono in N.
+Quindi devono essere soddisfatte tutte le seguenti condizioni:
+
+  v_p1(K!) >= a1
+  v_p2(K!) >= a2
+  ...
+  v_pm(K!) >= am
+
+Ricerca del minimo K
+Per ogni fattore primo p^i possiamo trovare il minimo K che soddisfa:
+
+v_p(K!) >= i
+
+La funzione v_p(K!) è monotona crescente, quindi possiamo utilizzare una ricerca binaria anzichè una ricerca sequenziale.
+Infine, il risultato cercato è il massimo dei valori K trovati per tutti i fattori primi.
+
+Esempio
+N = 72 = 2^3 * 3^2
+Per il fattore 2:
+v_2(K!) >= 3
+Il minimo K è 4, infatti:
+v_2(4!) = floor(4/2) + floor(4/4)
+        = 2 + 1
+        = 3
+
+Per il fattore 3:
+v_3(K!) >= 2
+Il minimo K è 6, infatti:
+v_3(6!) = floor(6/3) + floor(6/9)
+        = 2 + 0
+        = 2
+
+Prendiamo il massimo dei due risultati:
+K = max(4, 6) = 6
+
+Verifica:
+6! = 720 = 72 * 10
+
+Risultato: il piu' piccolo fattoriale divisibile per 72 è 6!.
+
+Questo metodo è utile per N molto grandi, soprattutto quando il fattoriale corrispondente sarebbe impossibile da calcolare direttamente.
+
+(define (factor-group num)
+"Factorize an integer number"
+  (if (= num 1) '((1 1))
+    (letn ( (fattori (factor num))
+            (unici (unique fattori)) )
+      (transpose (list unici (count unici fattori))))))
+
+(define (min-fattoriale N)
+  (if (= N 1) 1
+  ;else
+  (local (fattori max-k low high mid p a somma)
+    ; Scomposizione di N in fattori primi con i rispettivi esponenti
+    (setq fattori (factor-group N))
+    (setq max-k 0)
+    ; Cerca il minimo K per ogni fattore primo
+    (dolist (f fattori)
+      (setq p (first f))
+      (setq a (last f))
+      (setq low 1)
+      ; Usiamo (p*a) come limite superiore della ricerca:
+      ; è sempre sufficiente, perché nel fattoriale (p * a)!
+      ; il fattore primo 'p' compare almeno 'a' volte.      
+      (setq high (* p a))
+      ; Ricerca binaria del minimo K tale che p compaia
+      ; almeno a volte nella scomposizione di K!
+      (while (< low high)
+        (setq mid (/ (+ low high) 2))
+        (setq somma 0)
+        (setq k p)
+        (while (<= k mid)
+          (setq somma (+ somma (/ mid k)))
+          (setq k (* k p)))
+        (if (>= somma a)
+            (setq high mid)
+            ;else
+            (setq low (+ mid 1)))
+      )
+      (setq max-k (max max-k low))
+    )
+    max-k)))
+
+Proviamo:
+
+(min-fattoriale 72)
+;-> 6
+(min-fattoriale 100)
+;-> 10
+(min-fattoriale 120)
+;-> 5
+(min-fattoriale 13)
+;-> 13
+(min-fattoriale 1)
+;-> 0
+
+(map min-fattoriale (sequence 1 100))
+;-> (1 2 3 4 5 3 7 4 6 5 11 4 13 7 5 6 17 6 19 5 7 11
+;->  23 4 10 13 9 7 29 5 31 8 11 17 7 6 37 19 13 5 41 7
+;->  43 11 6 23 47 6 14 10 17 13 53 9 11 7 19 29 59 5 61
+;->  31 7 8 13 11 67 17 23 7 71 6 73 37 10 19 11 13 79 6
+;->  9 41 83 7 17 43 29 11 89 6 13 23 31 47 19 8 97 14 11 10)
+
+
+-----------------------------
+Numeri multipli dei fibonacci
+-----------------------------
+
+Dato un numero intero positivo N trovare il più piccolo numero di Fibonacci multiplo di N.
+
+Sequenza OEIS A047930:
+Smallest positive Fibonacci number divisible by n.
+  1, 2, 3, 8, 5, 144, 21, 8, 144, 610, 55, 144, 13, 46368, 6765, 144, 34,
+  144, 2584, 832040, 21, 832040, 46368, 144, 75025, 10946, 14930352,
+  46368, 377, 1548008755920, 832040, 46368, 6765, 34, 102334155, 144,
+  4181, 2584, 317811, 832040, 6765, 46368, 701408733, ...
+
+Questa sequenza è infinita perchè:
+"every positive integer divides infinitely many Fibonacci numbers"
+
+(define (fibo-i num)
+"Calculate the Fibonacci number of an integer number"
+  (if (zero? num) 0L
+  ;else
+  (local (a b c)
+    (setq a 0L b 1L c 0L)
+    (for (i 0 (- num 1))
+      (setq c (+ a b))
+      (setq a b)
+      (setq b c))
+    a)))
+
+(define (fibo-i-arr num)
+"Create an array of factorials for numbers 0..num"
+  (local (a b c f)
+    (setq f (array (+ num 1) '(0L)))
+    (setq a 0L b 1L c 0L)
+    (setf (f 0) 0L)
+    (setf (f 1) 1L)
+    (for (i 2 num)
+        (setq c (+ a b))
+        (setf (f i) c)
+        (setq a b)
+        (setq b c))
+    f))
+
+(length (fibo-i 10000))
+;-> 2090
+
+(define (fibo-mult N)
+  (if (= N 1) 1L
+  ;else
+  (local (out stop fib)
+    (setq out nil)
+    (setq stop nil)
+    (for (i 1 10000 1 stop)
+      (setq fib (fibo-i i))
+      (when (zero? (% fib N))
+          (setq out fib)
+          (setq stop true)))
+    out)))
+
+(map fibo-mult (sequence 1 43))
+;-> (1L 2L 3L 8L 5L 144L 21L 8L 144L 610L 55L 144L 13L 46368L 6765L 144L 34L
+;->  144L 2584L 832040L 21L 832040L 46368L 144L 75025L 10946L 14930352L
+;->  46368L 377L 1548008755920L 832040L 46368L 6765L 34L 102334155L 144L
+;->  4181L 2584L 317811L 832040L 6765L 46368L 701408733L)
+
+
+--------------------
+Dadi super-esplosivi
+--------------------
+
+Scrivere una funzione che simula il lancio di un dado "super-esplosivo" (Super-Exploding Die).
+Questo dado funziona con le seguenti regole:
+Il dado viene lanciato e si ottiene un valore.
+Se questo valore è uguale al valore massimo per quel tipo di dado (con 4 facce il massimo è 4, con 6 facce il massimo è 6, ecc.), allora ci fermiamo e il risultato del lancio è il valore ottenuto.
+Se, invece, questo valore è il non è il massimo per quel tipo di dado, allora il dado viene lanciato di nuovo e il valore ottenuto viene aggiunto al precedente (totale).
+Si continua a tirare il dado (e ad aggiungere il risultato al totale) finché non si ottiene il numero massimo.
+Il valore finale (numero massimo) è comunque aggiunto al totale.
+
+; Simula il lancio di un dado super-esplosivo con n facce:
+(define (super-explode-die n s)
+  (let (val (+ (rand n) 1))
+    ;(println val)
+    (++ s val)
+    (if (< val n) (super-explode-die n s) s)))
+
+(super-explode-die 6)
+;-> 11
+
+; Calcola il valore atteso di un dado super-esplosivo con n facce:
+(define (atteso n lanci)
+  (local (sum val)
+    (setq sum 0)
+    (for (i 1 lanci)
+      (setq val (super-explode-die n))
+      (++ sum val))
+    (div sum lanci)))
+
+(atteso 6 1e6)
+;-> 20.987362
+
+(for (n 1 10) (println n { } (atteso n 1e6)))
+;-> 1 1
+;-> 2 3.000237
+;-> 3 5.99665
+;-> 4 9.994221
+;-> 5 14.974839
+;-> 6 20.999762
+;-> 7 28.001847
+;-> 8 36.045405
+;-> 9 45.037023
+;-> 10 55.043742
+
+Il valore atteso è quasi uguale alla somma dei primi n numeri.
+Il motivo è che il valore atteso è esattamente:
+
+  E(n) = 1 + 2 + 3 + ... + n = n(n+1)/2
+
+Non è quindi una coincidenza dovuta alla simulazione: è una proprietà matematica del dado super-esplosivo.
+
+Indichiamo con E(n) il valore atteso del risultato finale di un dado con n facce.
+Al primo lancio abbiamo n risultati equiprobabili:
+
+- Se esce n, il risultato finale è n.
+- Se esce k, con 1 <= k < n, dobbiamo aggiungere il valore atteso di un nuovo lancio, che è ancora E(n).
+
+Quindi possiamo scrivere:
+
+  E(n) = (1/n)*(n + Sum[k=n,n-1](k + E(n)))
+
+Sviluppiamo la sommatoria:
+
+  E(n) = (1/n)*(n + n*(n-1)/2 + (n-1)*E(n))
+
+Moltiplichiamo entrambi i membri per n:
+
+  n*E(n) = n + n*(n-1)/2 + (n-1)*E(n)
+
+Portiamo i termini contenenti E(n) a sinistra:
+
+  E(n) = n + n*(n-1)/2
+
+Semplificando:
+
+  E(n) = n*(n+1)/2
+
+La simulazione conferma perfettamente il risultato teorico.
+
+Nota:
+Il numero medio di lanci necessari per terminare è:
+
+  L(n) = 1 / P(esce n) = n
+
+Infatti, ogni lancio ha probabilita' 1/n di terminare la sequenza.
+
+Quindi abbiamo due risultati interessanti:
+1) Numero medio di lanci: n.
+2) Somma media dei valori ottenuti: n(n+1)/2.
+In altre parole, il dado super-esplosivo ha un valore atteso esattamente uguale a quello di n lanci ordinari di un dado a n facce, anche se il numero effettivo di lanci è casuale.
+
+Vedi anche "Dadi esplosivi" su "Note libere 16".
+
+
+--------------------
+Lampadine in cerchio
+--------------------
+
+Disposte in cerchio vi sono delle lampadine numerate in senso orario da 1 a N (con N > 1), inizialmente tutte accese.
+Al tempo t=0, si esamina la lampadina numero (t modulo N): se è accesa, si modifica lo stato della lampadina (t+1 modulo N) (cioè, se la lampadina successiva in senso orario è accesa, la si spegne, mentre se è spenta, la si accende.
+Se invece la lampadina t è spenta, non si compie alcuna azione.
+Si può dimostrare che, continuando a procedere più volte in questo modo lungo il cerchio, arriverà un momento in cui le lampadine torneranno a essere tutte accese.
+Determinare il numero di passi necessari per far tornare tutte le lampadine accese in funzione del numero di lampadine N.
+
+(define (bulb N show)
+  (local (B stop mosse cur next)
+    (setq B (dup 1 N))
+    (setq stop nil)
+    (setq mosse 0)
+    (until stop
+      (for (i 0 (- N 1) 1 stop)
+        (++ mosse)
+        (setq cur (B (% i N)))
+        (setq next (B (% (+ i 1) N)))
+        (if (= cur 1)
+            (setf (B (% (+ i 1) N)) (- 1 next)))
+        (when show (print mosse { } i { } B) (read-line))
+        (setq stop (for-all (fn(x) (= x 1)) B))))
+    mosse))
+
+Proviamo:
+
+(bulb 5 true)
+;-> 1 0 (1 0 1 1 1)
+;-> 2 1 (1 0 1 1 1)
+;-> 3 2 (1 0 1 0 1)
+;-> 4 3 (1 0 1 0 1)
+;-> 5 4 (0 0 1 0 1)
+;-> 6 0 (0 0 1 0 1)
+;-> 7 1 (0 0 1 0 1)
+;-> 8 2 (0 0 1 1 1)
+;-> 9 3 (0 0 1 1 0)
+;-> 10 4 (0 0 1 1 0)
+;-> 11 0 (0 0 1 1 0)
+;-> 12 1 (0 0 1 1 0)
+;-> 13 2 (0 0 1 0 0)
+;-> 14 3 (0 0 1 0 0)
+;-> 15 4 (0 0 1 0 0)
+;-> 16 0 (0 0 1 0 0)
+;-> 17 1 (0 0 1 0 0)
+;-> 18 2 (0 0 1 1 0)
+;-> 19 3 (0 0 1 1 1)
+;-> 20 4 (1 0 1 1 1)
+;-> 21 0 (1 1 1 1 1)
+;-> 21
+
+(time (println (map bulb (sequence 2 30))))
+;-> (3 7 15 21 63 127 63 73 889 1533 3255 7905 11811 32767 255
+;->  273 253921 413385 761763 5461 4194303 2088705 2097151
+;->  10961685 298935 125829105 17895697 402653181 10845877)
+;-> 363879.415
+
+Sequenza OEIS A046932:
+a(n) = period of x^n + x + 1 over GF(2), i.e., the smallest integer m>0 such that x^n + x + 1 divides x^m + 1 over GF(2).
+  1, 3, 7, 15, 21, 63, 127, 63, 73, 889, 1533, 3255, 7905, 11811, 32767, 255,
+  273, 253921, 413385, 761763, 5461, 4194303, 2088705, 2097151,
+  10961685, 298935, 125829105, 17895697, 402653181, 10845877,
+  2097151, 1023, 1057, 255652815, 3681400539, ...
+
 ============================================================================
 

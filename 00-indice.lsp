@@ -3881,6 +3881,11 @@ NOTE LIBERE 41
   Mano vincente nel Poker all'italiana
   Il gioco del PIP
   Il più piccolo vince (LUPI)
+  Numeri multipli dei fattoriali
+  Numeri di Kempner
+  Numeri multipli dei fibonacci
+  Dadi super-esplosivi
+  Lampadine in cerchio
 
 PROBLEMI SUI DADI
 =================
