@@ -52,6 +52,9 @@ Quindi il valore del multiplo rappresenta la cassetta con le mele da 150 g.
     (setq cassetta150 (/ (- peso-totale peso100) 50))
     (println "Cassetta calcolata con mele da 150g = " cassetta150) '>))
 
+Proviamo:
+
+(seed (time-of-day) true)
 (mele)
 ;-> Cassette = (100 100 100 150 100 100 100 100 100 100)
 ;-> Cassetta con mele da 150g = 4
@@ -423,16 +426,17 @@ Calcoliamo la probabilità di ogni combinazione.
                   (float (format "%3.4f" (div y iter)))))
                   punteggi freq)))
 
+(seed (time-of-day) true)
 (time (println (probabilita 1e6)))
-(("Numero piu' alto" 61851 0.0619)
- ("Coppia" 462446 0.4624)
- ("Doppia coppia" 232150 0.2322)
- ("Tris" 153870 0.1539)
- ("Scala minima" 15494 0.0155)
- ("Scala massima" 15573 0.0156)
- ("Full" 38658 0.0387)
- ("Poker" 19213 0.0192)
- ("Pokerissimo" 745 0.0007))
+;-> (("Numero piu' alto" 61851 0.0619)
+;->  ("Coppia" 462446 0.4624)
+;->  ("Doppia coppia" 232150 0.2322)
+;->  ("Tris" 153870 0.1539)
+;->  ("Scala minima" 15494 0.0155)
+;->  ("Scala massima" 15573 0.0156)
+;->  ("Full" 38658 0.0387)
+;->  ("Poker" 19213 0.0192)
+;->  ("Pokerissimo" 745 0.0007))
 ;-> 9841.797000000001
 
 Nota: 'Full' è più frequente delle Scale. 
@@ -1082,6 +1086,7 @@ Sfruttiamo questo fatto per evitare il caso in cui la funzione restituisce N:
 in questo caso non sappiamo se il punto non è ritornato a 0 in N mosse oppure è ritornato a 0 proprio con N mosse.
 Passando un numero N dispari siamo sicuri che se la funzione restituisce N, allora il punto non è ritornato a 0.
 
+(seed (time-of-day) true)
 (collect (walk1D 1001) 10)
 ;-> (2 212 6 6 218 64 4 2 2 2)
 
@@ -2948,6 +2953,7 @@ Il gioco è equo?
 
 Proviamo:
 
+(seed (time-of-day) true)
 (simula 1e5)
 ;-> (50254 49746 1.010211876331765)
 (simula 1e6)
@@ -3179,6 +3185,7 @@ Simulazione
 
 Proviamo:
 
+(seed (time-of-day) true)
 Femmine (N) dispari:
 (simula 3 100 1e4)
 ;-> (10000 1)
@@ -6203,6 +6210,7 @@ Vediamo alcuni risultati utilizzando una simulazione che restituisce tutte le so
         res
         nil)))
 
+(seed (time-of-day) true)
 (simula 5)
 ;-> (9 6 7 4 5 2 3 0)
 
@@ -6392,6 +6400,8 @@ Adesso vediamo una possibile implementazione della dimostrazione.
 
 Proviamo:
 
+(seed (time-of-day) true)
+
 (sottoinsiemi-uguali 8)
 ;-> (("Rossi" (2 2 5 6 5 3 4 1)) ("Blu" (6 5 5 6 7 2 5 7))
 ;->  ("Sottoinsieme rosso" (5 6)) ("Sottoinsieme blu" (6 5))
@@ -6468,6 +6478,8 @@ Il solitario ha le seguenti regole:
   (if (= (box 0) "b") 1 0))
 
 Proviamo:
+
+(seed (time-of-day) true)
 
 (simula 5 true)
 ;-> box: ("n" "n" "b" "b")
@@ -7097,6 +7109,10 @@ Qual è la probabilità che il sacchetto scelto sia il sacchetto A?
         (++ i)))
     (div (out 0) iter)))
 
+Proviamo:
+
+(seed (time-of-day) true)
+
 (simula 1e7)
 ;-> 0.4828567
 
@@ -7331,6 +7347,8 @@ Una possibile soluzione: g = 6, e = 7, c = 13, a = 12
     (list arit quiz)))
 
 Proviamo:
+
+(seed (time-of-day) true)
 
 (setq a1 (make 4 10))
 ;-> ((10 18 8 12 4 6 2 12) (+ 18 + 12 + 6 + 12))

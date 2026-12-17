@@ -3886,6 +3886,8 @@ NOTE LIBERE 41
   Numeri multipli dei fibonacci
   Dadi super-esplosivi
   Lampadine in cerchio
+  Scommessa equa
+  Valore atteso dei numeri casuali [0,1]
 
 PROBLEMI SUI DADI
 =================

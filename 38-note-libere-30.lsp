@@ -3535,7 +3535,7 @@ Funzionamento dell'algoritmo Sweep-Line:
    - Contare tutti gli intervalli rimanenti (che si intersecano)
    - Aggiungere il nuovo punto finale e mantenere la lista ordinata
 
-La complessità temporale della funzione Sweep-Line vale O(n^2*log(n)) nel caso peggiore a causa del 'sort' ripetuto degli 'end-points'.
+La complessità temporale della funzione Sweep-Line vale O(n*log(n)) nel caso peggiore a causa del 'sort' ripetuto degli 'end-points'.
 
 ; Funzione per contare le coppie di intervalli che si intersecano
 ; usando l'algoritmo sweep line

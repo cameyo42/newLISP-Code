@@ -897,6 +897,7 @@ Altrimenti non è possibile generare K interi strettamente positivi con somma N.
 
 Proviamo:
 
+(seed (time-of-day) true)
 (setq res (collect (rand-sum 30 3) 20))
 ;-> ((25 3 2) (25 1 4) (28 1 1) (23 3 4) (10 6 14) (1 3 26) (22 3 5) (1 4 25)
 ;->  (17 10 3) (6 19 5) (20 3 7) (2 6 22) (25 2 3) (27 1 2) (6 18 6) (16 7 7)
@@ -1397,7 +1398,7 @@ Il lancio iniziale è casuale, mentre le mosse successive sono determinate dalla
 
 Proviamo:
 
-
+(seed (time-of-day) true)
 (ruota-dado 10)
 ;-> (1 11 ((0 5 5) (1 6 11)))
 (ruota-dado 10)
@@ -1760,7 +1761,7 @@ Con folle molto numerose, le strategie di equilibrio si spostano verso numeri pi
 Se non puoi calcolare l'equilibrio esatto:
 1. Scegli a caso tra i numeri piccoli, pesando di più i più bassi (es. 1 e 2 con probabilità maggiore, poi 3, 4, 5 con probabilità minore).
 2. Evita di essere prevedibile: qualunque scelta deterministica è sfruttabile.
-3. Se conosci la psicologia degli altri (ad esempio giocatori inesperti), conviene adattarsi: molte persone evitano l'1 pensando "lo sceglieranno tutti" o scelgono numeri "personali" (3, 7...). In quel caso un numero un po' più basso della media può battere l'equilibrio teorico.
+3. Se conosci la psicologia degli altri (ad esempio giocatori inesperti), conviene adattarsi: molte persone evitano l'1 pensando "lo sceglieranno tutti" o scelgono numeri "personali" (3, 7...). In quel caso un numero un pò più basso della media può battere l'equilibrio teorico.
 
 Conclusione
 -----------
@@ -1838,6 +1839,7 @@ Quindi ci sono 15 giocatori.
 
 Proviamo:
 
+(seed (time-of-day) true)
 (simula 1000 10000 1e4)
 ;-> (0 0 0 0 0 0 0 0 0 7937 1788 252 21 0 2 0 0 0)
 (simula 1000 1000 1e4)
@@ -2200,6 +2202,7 @@ Il valore finale (numero massimo) è comunque aggiunto al totale.
     (++ s val)
     (if (< val n) (super-explode-die n s) s)))
 
+(seed (time-of-day) true)
 (super-explode-die 6)
 ;-> 11
 
@@ -2282,7 +2285,7 @@ Lampadine in cerchio
 --------------------
 
 Disposte in cerchio vi sono delle lampadine numerate in senso orario da 1 a N (con N > 1), inizialmente tutte accese.
-Al tempo t=0, si esamina la lampadina numero (t modulo N): se è accesa, si modifica lo stato della lampadina (t+1 modulo N) (cioè, se la lampadina successiva in senso orario è accesa, la si spegne, mentre se è spenta, la si accende.
+Al tempo t=1, si esamina la lampadina numero (t modulo N): se è accesa, si modifica lo stato della lampadina (t+1 modulo N) (cioè, se la lampadina successiva in senso orario è accesa, la si spegne, mentre se è spenta, la si accende.
 Se invece la lampadina t è spenta, non si compie alcuna azione.
 Si può dimostrare che, continuando a procedere più volte in questo modo lungo il cerchio, arriverà un momento in cui le lampadine torneranno a essere tutte accese.
 Determinare il numero di passi necessari per far tornare tutte le lampadine accese in funzione del numero di lampadine N.
@@ -2335,12 +2338,209 @@ Proviamo:
 ;->  10961685 298935 125829105 17895697 402653181 10845877)
 ;-> 363879.415
 
+Poichè all'inizio le lampadine sono tutte accese, partendo da qualsiasi altra posizione diversa dalla prima si avrebbe lo stesso risultato.
+
 Sequenza OEIS A046932:
 a(n) = period of x^n + x + 1 over GF(2), i.e., the smallest integer m>0 such that x^n + x + 1 divides x^m + 1 over GF(2).
   1, 3, 7, 15, 21, 63, 127, 63, 73, 889, 1533, 3255, 7905, 11811, 32767, 255,
   273, 253921, 413385, 761763, 5461, 4194303, 2088705, 2097151,
   10961685, 298935, 125829105, 17895697, 402653181, 10845877,
   2097151, 1023, 1057, 255652815, 3681400539, ...
+
+
+--------------
+Scommessa equa
+--------------
+
+Abbiamo un urna con N/2 palline Bianche e N/2 palline Nere.
+Estraiamo le palline una alla volta e annotiamo il suo colore.
+Dopo qualunque estrazione possiamo scommettere (una sola volta) che la prossima pallina estratta sarà Nera.
+Qual è la strategia migliore per scommettere?
+Cioè, quale strategia offre la probabilità maggiore di vincita?
+
+La risposta è sorprendente: nessuna strategia può offrire una probabilità di vincita superiore al 50%.
+Qualunque sia la strategia adottata, la probabilità complessiva di vincere rimane esattamente:
+  P(vittoria) = 1/2
+Vediamo perchè.
+
+1) Probabilità dopo ogni estrazione
+Supponiamo di avere inizialmente:
+
+  N/2 palline bianche;
+  N/2 palline nere.
+
+Dopo k estrazioni, indichiamo con:
+
+  B(k) il numero di palline nere estratte;
+  W(k) il numero di palline bianche estratte.
+
+La probabilità che la prossima pallina sia nera è:
+
+  P(k) = (N/2 - B(k)) / (N - k)
+
+Quindi possiamo osservare che:
+- se abbiamo estratto più palline bianche che nere, la probabilità di vincere è superiore al 50%;
+- se abbiamo estratto più palline nere che bianche, la probabilità è inferiore al 50%;
+- se i due colori sono in parità, la probabilità è esattamente il 50%.
+Questo potrebbe suggerire di aspettare una situazione favorevole.
+
+2) Perchè aspettare non conviene?
+Il punto fondamentale è che, aspettando, cambiano anche le probabilità di raggiungere le situazioni favorevoli.
+Consideriamo la probabilità della prossima estrazione:
+
+  P(k) = (N/2 - B(k)) / (N - k)
+
+Questa quantità ha una proprietà particolare: il suo valore atteso dopo un'ulteriore estrazione è uguale al suo valore attuale.
+Infatti, indicando con p la probabilità attuale:
+- con probabilità p, estraiamo una nera;
+- con probabilità 1-p, estraiamo una bianca.
+Dopo l'estrazione:
+ 
+  E(P(k+1)) = p * P(k+1)^(N) + (1-p) * P(k+1)^(B)
+
+Sostituendo le probabilità si ottiene:
+
+  E(P(k+1)) = P(k)
+
+Quindi la probabilità di vincita futura, mediata su tutti i possibili risultati, non aumenta nè diminuisce.
+
+3) Conclusione
+Anche se possiamo scegliere intelligentemente quando scommettere, osservando tutti i risultati precedenti, non possiamo migliorare la probabilità iniziale.
+Questo è un esempio della proprietà delle martingale e, più precisamente, del teorema dell'arresto opzionale.
+  P(vittoria) = 50%
+La strategia migliore non esiste: tutte le strategie basate esclusivamente sulle estrazioni già osservate hanno la stessa probabilità complessiva di vincita, pari al 50%.
+
+
+--------------------------------------
+Valore atteso dei numeri casuali [0,1]
+--------------------------------------
+
+Scegliamo N numeri in modo casuale uniforme nell'intervallo [0,1].
+Qual è il valore atteso degli N numeri?
+Qual è il valore atteso del minimo degli N numeri?
+Qual è il valore atteso del massimo degli N numeri?
+
+(define (simula N iter)
+  (let ( (att-val 0) (att-min 0) (att-max 0)
+         (val 0) (val-min 0) (val-max 0) )
+    (for (i 1 iter)
+      (setq nums (random 0 1 N))
+      (inc val (apply add nums))
+      (inc val-min (apply min nums))
+      (inc val-max (apply max nums)))
+    (setq att-val (div val (mul N iter)))
+    (setq att-min (div val-min iter))
+    (setq att-max (div val-max iter))
+    (list att-val att-min att-max))
+
+(seed (time-of-day) true)
+
+(simula 1 1e6)
+;-> (0.5003284781400473 0.5003284781400473 0.5003284781400473)
+(simula 10 1e6)
+;-> (0.5000062970958746 0.09091115387339015 0.9090010171354078)
+(simula 100 1e6)
+;-> (0.5000210566264306 0.009907930879765338 0.9900920333115362)
+
+Formule matematiche
+-------------------
+Valore atteso degli N numeri = (0 + 1)/2 = 0.5
+Valore atteso del minimo degli N numeri = 1/(N + 1)
+Valore atteso del massimo degli N numeri = N/(N + 1)
+
+(define (math N)
+  (list 0.5 (div (+ N 1)) (div N (+ N 1))))
+(math 1)
+;-> (0.5 0.5 0.5)
+(math 10)
+;-> (0.5 0.09090909090909091 0.9090909090909091)
+(math 100)
+;-> (0.5 0.009900990099009901 0.9900990099009901)
+
+Vediamo le dimostrazioni.
+
+Valore atteso
+-------------
+Sia X una variabile casuale uniforme continua nell'intervallo [0,1].
+La sua densita' di probabilità è:
+
+    f(x) = 1    per 0 <= x <= 1
+
+Il valore atteso e':
+
+    E[X] = integrale(0,1)(x dx)
+         = [x^2 / 2](0,1)
+         = 1/2
+
+Quindi, per la linearita' del valore atteso, la media attesa di N
+numeri è sempre:
+
+    E[media] = 1/2
+
+Valore atteso del minimo
+------------------------
+Siano X1,...,XN le variabili casuali indipendenti e uniformi in [0,1].
+
+Indichiamo con M il minimo:
+
+    M = min(X1,...,XN)
+
+La probabilità che il minimo sia maggiore di x è:
+
+    P(M > x) = P(X1 > x,...,XN > x)
+
+Per l'indipendenza:
+
+    P(M > x) = (1-x)^N
+
+Pertanto:
+
+    P(M <= x) = 1 - (1-x)^N
+
+La densità del minimo è:
+
+    fM(x) = N(1-x)^(N-1)
+
+Calcoliamo il valore atteso:
+
+    E[M] = integrale(0,1)(x*N*(1-x)^(N-1) dx)
+
+Risolvendo l'integrale:
+
+    E[M] = 1/(N+1)
+
+Valore atteso del massimo
+-------------------------
+Indichiamo con X il massimo:
+
+    X = max(X1,...,XN)
+
+La probabilità che il massimo sia minore o uguale a x è:
+
+    P(X <= x) = P(X1 <= x,...,XN <= x)
+
+Per l'indipendenza:
+
+    P(X <= x) = x^N
+
+La densità del massimo è:
+
+    fX(x) = N*x^(N-1)
+
+Calcoliamo il valore atteso:
+
+    E[X] = integrale(0,1)(x*N*x^(N-1) dx)
+    E[X] = N * integral(0,1) x^N dx
+    E[X] = N/(N+1)
+
+Una proprietà interessante è:
+
+    E[min] + E[max] = 1
+
+Inoltre, aumentando N:
+- Il valore atteso del minimo tende a 0.
+- Il valore atteso del massimo tende a 1.
+- La media degli N numeri continua ad avere valore atteso 0.5.
 
 ============================================================================
 
