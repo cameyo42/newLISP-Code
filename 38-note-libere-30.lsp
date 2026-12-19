@@ -2712,7 +2712,8 @@ Come funziona:
 (find-repeat '(2 2 2 2 2) 2)
 ;-> (0)
 
-Possiamo migliorarla per fare in modo che la sublist si possa costruire a partire dall'indice x invece che l'indice 0. In questo modo potremmo cercare ripetizioni anche che non iniziano dal primo elemento.
+Possiamo migliorarla per fare in modo che la sublist si possa costruire a partire dall'indice x invece che l'indice 0.
+In questo modo potremmo cercare ripetizioni anche che non iniziano dal primo elemento.
 Permettere alla sublist di essere costruita da un indice qualsiasi anziché da 0 rende la funzione più flessibile, in modo che possiamo trovare ripetizioni ovunque nella lista.
 Possiamo introdurre un parametro start-index per specificare da dove iniziare la costruzione della sublist.
 La logica rimarrebbe simile, ma anziché partire sempre dall'inizio, considererebbe un punto arbitrario.
@@ -3698,6 +3699,7 @@ La complessità temporale della funzione Sweep-Line vale O(n*log(n)) nel caso pe
 ;-> Intervalli: ((1 5) (2 7) (3 4) (6 9) (8 10))
 ;-> Numero di coppie intersecanti: 5
 
+Vedi anche "Probabilità di intersezioni di intervalli" su "Note libere 30".
 Vedi anche "Istogramma di intervalli" su "Note libere 39".
 
 

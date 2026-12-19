@@ -3888,6 +3888,9 @@ NOTE LIBERE 41
   Lampadine in cerchio
   Scommessa equa
   Valore atteso dei numeri casuali [0,1]
+  Probabilità di intersezioni di intervalli
+  Riduzione di iscritti
+  Urne magnetiche
 
 PROBLEMI SUI DADI
 =================

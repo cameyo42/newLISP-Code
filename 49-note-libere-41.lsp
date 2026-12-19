@@ -2542,5 +2542,267 @@ Inoltre, aumentando N:
 - Il valore atteso del massimo tende a 1.
 - La media degli N numeri continua ad avere valore atteso 0.5.
 
+
+-----------------------------------------
+Probabilità di intersezioni di intervalli
+-----------------------------------------
+
+Consideriamo i numeri da 1 a N (con N pari).
+Creiamo N/2 coppie casuali con questi numeri.
+Ognuna di queste coppie (a b) rappresenta un intervallo con (a <= b)
+Che probabilità esiste che almeno uno di questi intervalli si interseca con tutti gli altri intervalli?
+
+Esempio
+(setq N 10)
+(setq lst (randomize (sequence 1 10)))
+;-> (9 6 3 1 10 2 7 5 4 8)
+(setq coppie (map sort (explode lst 2)))
+;-> ((6 9) (1 3) (2 10) (5 7) (4 8))
+
+; Verifica se due intervalli i1=(a1 b1) e i2=(a2 b2),
+; con (a1 <= b1) e (a2 <= b2)
+; si intersecano (anche solo in un punto)
+(define (cross? i1 i2)
+  (or (and (<= (i1 0) (i2 0)) (<= (i2 0) (i1 1)))
+      (and (<= (i2 0) (i1 0)) (<= (i1 0) (i2 1)))))
+
+(cross? '(1 2) '(3 4))
+;-> nil
+(cross? '(1 5) '(5 7))
+;-> true
+(cross? '(1 5) '(2 3))
+;-> true
+; il primo intervallo (5 1) è errato: (a1 > b1)
+(cross? '(5 1) '(2 3)) 
+;-> nil
+
+; Data una lista di intervalli, verifica se esiste almeno
+; un intervallo che interseca tutti gli altri
+(define (cross-all? inter)
+  (local (out found stop)
+    (setq out nil)
+    (setq found nil)
+    (dolist (base inter found)
+      (setq stop nil)
+      (dolist (el inter stop)
+        (if-not (cross? base el) (setq stop true)))
+      (when (nil? stop)
+        (setq found true)
+        (setq out base)))
+    (if found out nil)))
+
+; Simulazione del processo
+(define (simula N iter)
+  (local (total lst coppie)
+    (setq total 0)
+    (for (i 1 iter)
+      (setq lst (randomize (sequence 1 N)))
+      (setq coppie (map sort (explode lst 2)))
+      (if (cross-all? coppie) (++ total)))
+    (div total iter)))
+
+Proviamo:
+
+(simula 2 1e5)
+;-> 1
+(simula 10 1e5)
+;-> 0.66739
+(simula 100 1e5)
+;-> 0.66544
+(time (println (simula 1000 1e5)))
+;-> 0.6668
+;-> 373676.026
+(time (println (simula 10000 100)))
+;-> 0.6
+;-> 61302.566
+
+Quindi la probabilità che almeno uno di questi intervalli intersechi tutti gli altri intervalli vale ~2/3.
+
+Vediamo ora il caso in cui ci sono N/2 coppie con numeri casuali da 1 a N.
+
+; Simulazione del processo
+(define (simula2 N iter)
+  (local (total lst coppie)
+    (setq total 0)
+    (for (i 1 iter)
+      (setq lst (rand N N))
+      (setq coppie (map sort (explode lst 2)))
+      (if (cross-all? coppie) (++ total)))
+    (div total iter)))
+
+Proviamo:
+
+(simula2 2 1e5)
+;-> 1
+(simula2 4 1e5)
+;-> 0.79656
+(simula2 10 1e5)
+;-> 0.75369
+(simula2 100 1e5)
+;-> 0.69841
+(time (println (simula2 500 1e5)))
+;-> 0.68112
+;-> 108604.078
+(time (println (simula2 1000 1e5)))
+;-> 0.67487
+;-> 367909.08
+(time (println (simula2 10000 100)))
+;-> 0.69
+;-> 61958.931
+
+Vedi anche "Intersezione di intervalli" su "Note libere 30".
+Vedi anche "Istogramma di intervalli" su "Note libere 39".
+
+
+---------------------
+Riduzione di iscritti
+---------------------
+
+Un associazione composta da N persone vuole ridurre il numero di iscritti.
+Il metodo utilizzato per fare questo è il seguente:
+I candidati vengono numerati da 1 a N.
+Viene aggiunto il numero 0.
+1) Ogni persona sceglie un candidato da eliminare (anche se stesso).
+Se una persona sceglie 0, significa che non vuole eliminare nessuno
+2) Il candidato che ottiene il maggior numero di preferenze viene eliminato.
+Se esistono più candidati con il massimo numero di preferenze, allora viene eliminato quello con il numero più alto.
+Se è lo 0 che ottiene il maggior numero di preferenze, allora terminano le eliminazioni.
+
+Supponendo che le scelte di ogni persona avvenga in modo casuale, qual è il valore atteso di persone E(N) che rimangono nell'associazione?
+
+; Simula il processo di eliminazione
+; lst: lista di elementi (sequence 0 N)
+; len: lunghezza della lista = N + 1
+(define (redux lst len)
+  (local (stop voti unici conta res)
+    (setq stop nil)
+    ; Continua fino a quando rimangono una sola persona
+    ; nell'associazione oppure lo 0 ottiene il massimo
+    ; numero di preferenze.
+    (until (or stop (= len 2))
+      ; Ogni persona esprime un voto casuale.
+      ; len comprende lo 0, ma i votanti sono len - 1.
+      (setq voti (select lst (rand len (- len 1))))
+      ; Determina i candidati presenti nella votazione.
+      (setq unici (unique lst))
+      ; Conta i voti ricevuti da ogni candidato e ordina
+      ; le coppie per numero di preferenze decrescente.
+      ; In caso di parita' prevale il numero piu' alto.
+      (setq conta (sort (map list (count unici voti) unici) >))
+      ; Estrae il candidato con il maggior numero di voti.
+      (setq res (conta 0 1))
+      (if (zero? res)
+          ; Se vince lo 0, nessun candidato viene eliminato.
+          (setq stop true)
+          ; Altrimenti elimina il candidato vincitore
+          ; e aggiorna il numero degli elementi presenti.
+          (begin
+            (pop lst (find res lst))
+            (-- len))))
+    ; Restituisce il numero di persone ancora iscritte.
+    (- len 1)))
+
+(seed (time-of-day) true)
+
+(collect (redux (sequence 0 20) 21) 30)
+;-> (1 3 1 18 3 6 15 4 15 1 12 2 3 1 8 1 18 16 2 1 1 11 2 13 8 20 4 9 1 20)
+
+; Calcola il valore atteso
+(define (atteso N iter)
+  (let ( (totale 0) (lst (sequence 0 N)) )
+    (for (i 1 iter)
+      (++ totale (redux lst (+ N 1))))
+    (div totale iter)))
+
+Proviamo:
+
+(atteso 10 1e5)
+;-> 3.67884
+(atteso 20 1e4)
+;-> 7.0972
+(time (println (atteso 20 1e5)))
+;-> 7.15615
+;-> 12648.186
+(time (println (atteso 60 1e4)))
+;-> 20.4231
+;-> 11826.451
+(time (println (atteso 100 1e4)))
+;-> 33.4861
+;-> 36137.275
+
+Sembra che il valore atteso sia poco più di 1/3 del numero di iscritti.
+A ogni eliminazione viene rimosso il candidato più votato.
+Poiché ogni persona può votare anche per se stessa, le preferenze sono distribuite tra un numero di candidati che diminuisce progressivamente.
+Il processo si arresta quando lo 0 diventa il candidato più votato.
+
+(time (println (map (fn (n) (list n
+                            (setq res (atteso n 1000))
+                            (div res n)))
+                    '(20 40 60 80 100 150 200 300))))
+;-> ((20 7.176 0.3588) 
+;->  (40 13.124 0.3281)
+;->  (60 20.845 0.3474166666666667)
+;->  (80 25.71 0.321375)
+;->  (100 34.763 0.34763)
+;->  (150 49.418 0.3294533333333333)
+;->  (200 67.357 0.336785)
+;->  (300 97.803 0.32601))
+;-> 74371.11
+
+(time (println (atteso 1000 1e4)))
+;-> 321.5823
+;-> 8213569.515
+
+Congettura:
+
+         E(N)       1
+  lim (--------) = --- + O(N)
+ N->Inf   N         3 
+
+
+---------------
+Urne magnetiche
+---------------
+
+Abbiamo N monete e due urne magnetiche A e B.
+Si parte con un'unica moneta in ciascuna delle due urne.
+Le restanti (N-2) monete vengono poi lanciate in aria, una dopo l'altra.
+Se in un'urna vi sono x monete e nell'altra y, per effetto di un'attrazione magnetica, la moneta successiva finirà nella prima urna con una probabilità pari a x/(x + y), e nella seconda con una probabilità pari a y/(x + y).
+Calcolare i valori attesi delle monete nelle due urne.
+
+   x         y       x + y
+------- + ------- = ------- = 1
+ x + y     x + y     x + y
+
+; Simulazione del processo
+(define (urne N)
+  (setq A 1)
+  (setq B 1)
+  (for (i 1 (- N 2))
+    (setq pa (div A (add A B)))
+    ; (setq pb (div B (add A B))) ; non occorre calcolarlo
+    (if (>= pa (random 0 1))
+        (++ A)
+        (++ B)))
+  (list A B))
+
+Proviamo:
+
+(seed (time-of-day) true)
+
+(urne 100)
+;-> (15 85)
+
+Calcoliamo il valore atteso di A:
+
+(div (apply + (collect (first (urne 10)) 1e5)) 1e5)
+;-> 5.01634
+(div (apply + (collect (first (urne 100)) 1e5)) 1e5)
+;-> 50.03363
+(div (apply + (collect (first (urne 1000)) 1e5)) 1e5)
+;-> 499.5775
+
+Quindi dopo il lancio di N monete le due urne hanno entrambe un valore atteso pari a N/2.
+
 ============================================================================
 
