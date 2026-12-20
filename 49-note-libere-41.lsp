@@ -2804,5 +2804,756 @@ Calcoliamo il valore atteso di A:
 
 Quindi dopo il lancio di N monete le due urne hanno entrambe un valore atteso pari a N/2.
 
+
+--------------------
+Soldati in battaglia
+--------------------
+
+Abbiamo due eserciti A e B ognuno composto da N soldati che si scontrano in battaglia.
+Ogni soldato ha una propria 'forza' rappresentata da un valore intero A(i) (o B(i)).
+Lo scontro tra due soldati nemici, A(i) con forza x e B(i) con forza y, avviene nel modo seguente:
+1) La probabilità che vinca A(i) vale x/(x+y).
+2) La probabilità che vinca B(i) vale y/(x+y).
+3) Chi vince acquista la forza dell'avversario sconfitto.
+La battaglia termina quando uno dei due eserciti rimane senza soldati.
+
+Qual è la probabilità che vinca ciascun esercito?
+
+La strategia di abbinamento influenza la probabilità finale di vittoria?
+
+Scriviamo una funzione per simulare una battaglia:
+
+1) Combattimenti simultanei:
+l'algoritmo considera i combattimenti di un turno indipendenti e rimanda l'eliminazione dei perdenti alla fine del turno.
+
+2) Eliminazione:
+Durante l'eliminazione, l'ordinamento decrescente degli indici evita che la rimozione di un elemento alteri gli indici ancora da eliminare.
+
+3) Strategie:
+Nessuna modifica all'ordine iniziale dei soldati.
+Abbinamento tra soldati di forza crescente.
+Abbinamento tra soldati di forza decrescente di A e crescente di B.
+Abbinamento tra soldati di forza crescente di A e decrescente di B.
+Abbinamento casuale.
+
+   +------+-------------------------+
+   | Tipo | Strategia               |
+   +------+-------------------------+
+   |  0   | Ordine originale        |
+   |  1   | Debole contro debole    |
+   |  2   | Forte A contro debole B |
+   |  3   | Debole A contro forte B |
+   |  4   | Abbinamento casuale     |
+   +------+-------------------------+
+
+(define (battle A B tipo show)
+  (local (numA numB delA delB pa)
+    (setq numA (length A)) ; numero di soldati dell'esercito A
+    (setq numB (length B)) ; numero di soldati dell'esercito B
+    ; ciclo fino a che un esercito non termina i soldati...
+    (until (or (zero? numA) (zero? numB))
+      (setq delA '()) ; lista degli sconfitti di A
+      (setq delB '()) ; lista degli sconfitti di B
+      ; strategia di combattimento
+      (cond
+        ; nessuna modifica
+        ((= tipo 0) nil)
+        ; forze comparabili
+        ((= tipo 1) (sort A) (sort B))
+         ; forze inverse (A >)
+        ((= tipo 2) (sort A >) (sort B))
+         ; forze inverse (B >)
+        ((= tipo 3) (sort A) (sort B >))
+         ; forze casuali
+        ((= tipo 4) (setq A (randomize A))
+                    (setq B (randomize B))))
+      (when show (print A {  -  } B) (read-line))
+      ; Combattimento corrente tra gli eserciti...
+      (for (i 0 (- (min numA numB) 1))
+        ; probabilità di vittoria di A(i)
+        (setq pa (div (A i) (add (A i) (B i))))
+        (if (> pa (random 0 1))
+          (begin ; vince A(i)
+            (++ (A i) (B i)) ; remove this for no added force simulation
+            (push i delB))
+          (begin ; vince B(i)
+            (++ (B i) (A i)) ; remove this for no added force simulation
+            (push i delA)))
+      )
+      ;(println delA { } delB)
+      ; elimina i soldati sconfitti di A
+      (if delA
+        (map (fn(x) (pop A x)) (unique (sort delA >))))
+      ; elimina i soldati sconfitti di B
+      (if delB
+        (map (fn(x) (pop B x)) (unique (sort delB >))))
+      ; calcolo del numero di soldati dell'esercito A
+      (setq numA (length A))
+      ; calcolo del numero di soldati dell'esercito B
+      (setq numB (length B))
+      ;(println A { } numA) (println B { } numB) (read-line)
+    )
+    (list A B)))
+
+Proviamo:
+
+(battle (sequence 1 10) (sequence 1 10) 0)
+;-> (() (20 22 30 18 20))
+(battle (sequence 1 10) (sequence 1 10) 1)
+;-> (() (90 20))
+(battle (sequence 1 10) (sequence 1 10) 2)
+;-> ((44 22 22 11 11) ())
+(battle (sequence 1 10) (sequence 1 10) 3)
+;-> (() (66 11 11 11 11))
+(battle (sequence 1 10) (sequence 1 10) 4)
+;-> ((28 30 23 29) ())
+(battle (sequence 1 10) (sequence 1 10) 4 true)
+;-> (7 9 1 3 4 5 8 2 6 10)  -  (4 8 5 9 10 3 1 2 6 7)
+;-> (11 9 17 17)  -  (12 12 4 14 8 6)
+;-> (21 21)  -  (31 6 23 8)
+;-> (27)  -  (52 8 23)
+;-> (79)  -  (23 8)
+;-> (() (102 8))
+
+Una proprietà interessante è che la somma delle forze di ciascun esercito rimane costante durante tutta la battaglia, mentre la somma complessiva dei due eserciti rimane invariata.
+
+(battle (sequence 1 10) (sequence 1 10) 0 true)
+(battle (sequence 1 10) (sequence 1 10) 1 true)
+(battle (sequence 1 10) (sequence 1 10) 2 true)
+(battle (sequence 1 10) (sequence 1 10) 3 true)
+
+Vediamo una funzione per calcolare le probabilità di vittoria dei due eserciti.
+
+(define (winner E1 E2 tipo iter)
+  (let ((totA 0) (totB 0))
+    (for (i 1 iter)
+      (if (= '() ((battle E1 E2 tipo) 1))
+          (++ totA)
+          ;else
+          (++ totB)))
+    (list totA totB (div totA iter) (div totB iter))))
+
+Proviamo:
+
+(setq E1 (sequence 1 10))
+(setq E2 (sequence 1 10))
+(winner E1 E2 0 1e5)
+;-> (49814 50186 0.49814 0.50186)
+(winner E1 E2 1 1e5)
+;-> (49808 50192 0.49808 0.50192)
+(winner E1 E2 2 1e5)
+;-> (50031 49969 0.50031 0.49969)
+(winner E1 E2 3 1e5)
+;-> (49953 50047 0.49953 0.50047)
+(winner E1 E2 4 1e5)
+;-> (50042 49958 0.50042 0.49958)
+
+Quando gli eserciti sono uguali sembra che la strategia non influisca sul risultato: la probabilità di vittoria vale sempre il 50% per entrambi gli eserciti.
+
+
+
+Vediamo il caso in cui abbiamo due eserciti in cui i soldati hanno forze diverse, ma la somma delle forze è la stessa per entrambi gli eserciti.
+
+(setq E1 '(1 1 1 1 1 1 1 1 1 91))
+(setq E2 '(10 10 10 10 10 10 10 10 10 10))
+(winner E1 E2 0 1e5)
+;-> (50131 49869 0.50131 0.49869)
+(winner E1 E2 1 1e5)
+;-> (49939 50061 0.49939 0.50061)
+(winner E1 E2 2 1e5)
+;-> (50209 49791 0.50209 0.49791)
+(winner E1 E2 3 1e5)
+;-> (49857 50143 0.49857 0.50143)
+(winner E1 E2 4 1e5)
+;-> (50007 49993 0.50007 0.49993)
+
+Anche in questo caso sembra che la strategia non influisca sul risultato: la probabilità di vittoria vale sempre il 50% per entrambi gli eserciti.
+
+Vediamo il caso in cui la forza di un esercito è maggiore.
+
+(setq E1 '(2 2 2 2 2 2 2 2 2 2))
+(setq E2 '(1 1 1 1 1 1 1 1 1 1))
+(apply + E1)
+;-> 20
+(apply + E2)
+;-> 10
+(winner E1 E2 0 1e5)
+;-> (66591 33409 0.66591 0.33409)
+(winner E1 E2 1 1e5)
+;-> (66351 33649 0.66351 0.33649)
+(winner E1 E2 2 1e5)
+;-> (66506 33494 0.66506 0.33494)
+(winner E1 E2 3 1e5)
+;-> (66639 33361 0.66639 0.33361)
+(winner E1 E2 4 1e5)
+;-> (66654 33346 0.66654 0.33346)
+
+(setq E1 '(3 3 3 3 3 3 3 3 3 3))
+(setq E2 '(1 1 1 1 1 1 1 1 1 1))
+(apply + E1)
+;-> 30
+(apply + E2)
+;-> 10
+
+(winner E1 E2 0 1e5)
+;-> (74917 25083 0.74917 0.25083)
+(winner E1 E2 1 1e5)
+;-> (74771 25229 0.74771 0.25229)
+(winner E1 E2 2 1e5)
+;-> (74937 25063 0.74937 0.25063)
+(winner E1 E2 3 1e5)
+;-> (75013 24987 0.75013 0.24987)
+(winner E1 E2 4 1e5)
+;-> (74897 25103 0.74897 0.25103)
+
+Sembra che il risultato finale dipenda solo dalla forza dei due eserciti e non dalla strategia adottata.
+
+Dimostrazione matematica
+------------------------
+Indichiamo con:
+  S(A) = somma delle forze di tutti i soldati dell'esercito A.
+  S(B) = somma delle forze di tutti i soldati dell'esercito B.
+Vogliamo dimostrare che:
+  P(A vince) = S(A) / (S(A) + S(B))
+  P(B vince) = S(B) / (S(A) + S(B))
+
+1) Conservazione della forza totale
+Durante ogni combattimento tra due soldati di forza x e y, il vincitore acquisisce la forza dello sconfitto.
+Se vince A, la sua nuova forza diventa x+y.
+Se vince B, la sua nuova forza diventa x+y.
+Pertanto, la somma delle forze complessive dei due eserciti rimane sempre invariata.
+Possiamo quindi scrivere:
+  S(A) + S(B) = C
+dove C è una costante.
+
+2) Valore atteso della variazione della forza di A
+Consideriamo un singolo combattimento tra un soldato A di forza x e un soldato B di forza y.
+La probabilità che vinca A è:
+  P(A) = x / (x+y)
+La probabilità che vinca B è:
+  P(B) = y / (x+y)
+Se vince A, la forza complessiva dell'esercito A aumenta di y.
+Se vince B, la forza complessiva dell'esercito A diminuisce di x.
+La variazione attesa della forza di A è quindi:
+  E[delta S(A)] = (x/(x+y))*y - (y/(x+y))*x
+Semplificando:
+  E[delta S(A)] = xy/(x+y) - xy/(x+y) = 0
+Quindi il valore atteso della variazione della forza dell'esercito A è nullo.
+Lo stesso ragionamento vale per ogni combattimento, indipendentemente dalle forze dei soldati coinvolti.
+
+3) Combattimenti in parallelo
+Durante ogni turno possono avvenire più combattimenti contemporaneamente.
+Poichè ogni soldato partecipa al massimo a uno scontro, i combattimenti sono indipendenti tra loro, condizionatamente alle forze presenti all'inizio del turno.
+La variazione complessiva della forza di A è la somma delle variazioni prodotte dai singoli combattimenti.
+Essendo il valore atteso di ciascuna variazione uguale a zero, anche il valore atteso della variazione complessiva è zero.
+Pertanto:
+  E[S(A)(t+1) | informazioni al turno t] = S(A)(t)
+Questa proprietà significa che la forza totale dell'esercito A è una martingala.
+In altre parole, la forza totale attesa di A rimane invariata dopo ogni turno, indipendentemente dalla strategia di abbinamento.
+
+4) Conclusione della battaglia
+La battaglia termina quando uno dei due eserciti rimane senza soldati.
+In quel momento tutta la forza complessiva iniziale è concentrata nell'esercito vincitore.
+Abbiamo quindi due possibilità:
+Caso 1: vince A
+La forza finale di A è:
+  S(A)(finale) = S(A)(iniziale) + S(B)(iniziale)
+Caso 2: vince B
+La forza finale di A è:
+  S(A)(finale) = 0
+
+5) Applicazione del teorema di arresto opzionale
+Poichè la forza totale di A è una martingala e la sua forza finale è limitata tra zero e la forza totale iniziale dei due eserciti, possiamo applicare il teorema di arresto opzionale.
+Il valore atteso della forza finale di A coincide con la sua forza iniziale.
+Indichiamo con P(A) la probabilità che vinca A.
+La forza finale di A sarà:
+  S(A) + S(B) con probabilità P(A).
+  0 con probabilità 1-P(A).
+Il suo valore atteso sarà quindi:
+  E[S(A)(finale)] = P(A)\*(S(A) + S(B))
+Per il teorema di arresto opzionale:
+  S(A) = P(A)*(S(A) + S(B))
+Isolando P(A):
+  P(A) = S(A) / (S(A) + S(B))
+Analogamente:
+P(B) = S(B) / (S(A) + S(B))
+
+6) Risultato finale
+La probabilità di vittoria di ciascun esercito dipende esclusivamente dalla forza totale iniziale dei rispettivi soldati.
+  P(A vince) = S(A) / (S(A) + S(B))
+  P(B vince) = S(B) / (S(A) + S(B))
+La strategia di abbinamento non influenza la probabilità finale di vittoria.
+Non importa se i soldati vengono abbinati in ordine crescente, decrescente, casuale oppure senza modificare l'ordine iniziale.
+La strategia può influenzare la durata della battaglia e l'evoluzione delle forze dei singoli soldati, ma non la probabilità finale di vittoria.
+
+Esempio 1:
+  Forza totale A = 20
+  Forza totale B = 10
+  P(A vince) = 20/30 = 0.666667\
+  P(B vince) = 10/30 = 0.333333
+
+Esempio 2:
+  Forza totale A = 3
+  Forza totale B = 10
+  P(A vince) = 30/40 = 0.75
+  P(B vince) = 10/40 = 0.25
+
+Esempio 3:
+  Forza totale A = 100
+  Forza totale B = 100
+  P(A vince) = 100/200 = 0.5
+  P(B vince) = 100/200 = 0.5
+
+In conclusione, la probabilità di vittoria è determinata unicamente dal rapporto tra le forze totali iniziali dei due eserciti.
+
+Questo dimostrazione non è valida quando il vincitore di ogni scontro non acquista la forza dell'avversario sconfitto.
+In questo caso i risultati sono in funzione di:
+1) forza dei singoli soldati
+2) forza totale dell'esercito
+Le strategia non influiscono sul risultato.
+Per effettuare queste simulazioni vedi nel codice il commento:
+; remove this for no added force simulation
+
+
+-------------
+Biliardo tris
+-------------
+
+Due persone A e B giocano a biliardo con le palle numerate da 1 a 9.
+A turno, imbucano le palle (un giocatore tira finchè non inbuca una palla).
+Vince chi per primo riesce a imbucare tre palle i cui numeri sommano a 15.
+Esiste una strategia vincente per A o per B?
+
+Considerando i numeri da 1 a 9, possiamo ottenere una somma pari a 15 con 3 numeri usando le seguenti combinazioni:
+
+  2 6 7
+  1 5 9
+  3 4 8
+  2 5 8
+  4 5 6
+  2 4 9
+  3 5 7
+  1 6 8
+
+Con i numeri da 1 a 9 possiamo creare un quadrato magico in cui le righe, le colonne e le diagonali sommano a 15:
+
+  2 9 4 
+  7 5 3
+  6 1 8
+  
+Le somme del quadrato magico sono le stesse delle 8 combinazioni.
+Allora l'obiettivo dei due giocatori è quello di riempire una riga oppure una colonna oppure una diagonale.
+Quindi il gioco del biliardo si è tramutato nel gioco Tic-Tac-Toe.
+E nel Tic-Tac-Toe non esiste una strategia vincente con un gioco ottimale...
+
+
+------------------------------
+Numeri casuali diversi (Floyd)
+------------------------------
+
+Vogliamo generare M numeri casuali diversi che possono assumere valori da 1 a N?
+Chiaramente deve risultare N >= M.
+
+Primo metodo (randomize)
+------------------------
+(define (rand-unique M N)
+  (slice (randomize (sequence 1 N)) 0 M))
+
+Proviamo:
+  
+(rand-unique 10 20)
+;-> (1 12 6 17 14 13 11 19 18 9)
+(rand-unique 10 10)
+;-> (2 10 6 4 5 3 8 9 1 7)
+
+Questa funzione va bene per N abbastanza piccoli.
+Infatti quando N è grande costruisce una lista enorme.
+In questo caso conviene utilizzare l'algoritmo Floyd.
+
+Secondo metodo (Algoritmo di Floyd)
+-----------------------------------
+L'idea è utilizzare una lista associativa per memorizzare soltanto gli M numeri selezionati.
+In questo caso conviene utilizzare l'algoritmo di Floyd, che permette di estrarre M numeri distinti da [1, N] senza generare una lista di N elementi.
+L'algoritmo non genera duplicati. ed ha una distribuzione uniforme di tutte le combinazioni possibili.
+La funzione richiede soltanto M iterazioni e memorizza M numeri, indipendentemente dalla grandezza di N.
+Comunque questa implementazione usa ref su una lista, quindi la ricerca delle collisioni costa O(M) per iterazione, quindi la complessità complessiva è O(M^2).
+Inoltre usiamo una lista per verificare le collisioni (per M molto grande sarebbe preferibile una struttura hash).
+
+(define (rnd-unique M N)
+  (local (res x)
+    ; Inizializza la lista che conterra' i numeri estratti.
+    ; La lista conterra' esattamente M elementi distinti.
+    (setq res '())
+    ; Algoritmo di Floyd:
+    ; considera progressivamente gli interi da N-M+1 fino a N.
+    ; Ad ogni iterazione viene generato un numero casuale
+    ; compreso tra 1 e il valore corrente j.
+    (for (j (- N M -1) N)
+      ; Genera un numero casuale nell'intervallo [1,j].
+      (setq x (+ 1 (rand j)))
+      ; Se il numero generato e' gia' presente nella lista,
+      ; inserisce j, che sicuramente non e' ancora presente.
+      ; Altrimenti inserisce direttamente il numero generato.
+      (if (ref x res)
+        (push j res -1)
+        (push x res -1)))
+    ; Restituisce la lista dei M numeri casuali distinti.
+    res))
+
+Proviamo:
+
+(rand-floyd 10 20)
+;-> (7 8 3 10 15 6 1 11 19 17)
+(rand-floyd 10 10)
+;-> (1 2 3 4 5 6 7 8 9 10)
+
+Versione senza commenti:
+(define (rand-floyd M N)
+  (local (res x)
+    (setq res '())
+    (for (j (- N M -1) N)
+      (setq x (+ 1 (rand j)))
+      (if (ref x res)
+        (push j res -1)
+        (push x res -1)))
+    res))
+
+
+------------------------
+Configurazione di monete
+------------------------
+
+Consideriamo 16 monete disposte come nella figura seguente:
+
+  +---+---+---+---+
+  | T | C | T | C |
+  +---+---+---+---+
+  | C | T | C | T |
+  +---+---+---+---+
+  | T | C | T | C |
+  +---+---+---+---+
+  | C | T | C | T |
+  +---+---+---+---+
+
+Toccando solo 2 monete dobbiamo raggiungere la seguente configurazione:
+
+  +---+---+---+---+
+  | T | T | T | T |
+  +---+---+---+---+
+  | C | C | C | C |
+  +---+---+---+---+
+  | T | T | T | T |
+  +---+---+---+---+
+  | C | C | C | C |
+  +---+---+---+---+
+
+Soluzione
+---------
+1) Posizionare due dita (indice sx e indice dx) sulle monete T dell'ultima fila.
+2) Far scorrere le due monete fin sopra le due C della prima fila.
+3) Spingere le due monete verso il basso per far scorrere le due colonne verso il basso di una posizione.
+4) Et Voilà
+Le operazioni 2 e 3 devono essere eseguite senza staccare le dita dalle due monete.
+
+                                   Passaggio 2         
+                                                               Passaggio 3  
+                          +---->----+       +---<---+           
+                          |         |       |       |             +       +
+     Passaggio 1          |       +---+   +---+     |             |       |
+                          |       | T |   | T |     |             v       v 
+  +---+---+---+---+       |   +---+---+---+---+     |       +---+---+---+---+
+  | T | C | T | C |       |   | T | C | T | C |     |       | T | T | T | T |
+  +---+---+---+---+       |   +---+---+---+---+     |       +---+---+---+---+
+  | C | T | C | T |       |   | C | T | C | T |     |       | C | C | C | C |
+  +---+---+---+---+       |   +---+---+---+---+     |       +---+---+---+---+
+  | T | C | T | C |       |   | T | C | T | C |     |       | T | T | T | T |
+  +---+---+---+---+       |   +---+---+---+---+     |       +---+---+---+---+
+  | C | T | C | T |       |   | C | T | C | T--->---+       | C | C | C | C |
+  +---+---+---+---+       |   +---+ | +---+                 +---+---+---+---+
+        ^       ^         |         |
+                          +----<----+
+
+
+----------------
+Rane saltellanti
+----------------
+
+Consideriamo questa situazione:
+A sinistra ci sono tre rane nere e a destra tre rane bianche.
+Nel mezzo si trova uno spazio vuoto.
+L'obiettivo è far scambiare di posto le rane nere e quelle bianche, facendole avanzare o saltare l'una sull'altra.
+È possibile far avanzare una rana in uno spazio adiacente, oppure farle scavalcare un'altra rana per atterrare nello spazio immediatamente successivo.
+
+Scrivi un programma che permetta alle rane di scambiarsi di posto nel minor numero di mosse possibile.
+
+Posizione di partenza:
+
+  +----+----+----+----+----+----+----+
+  |    |    |    |    |    |    |    |
+  | N1 | N1 | N1 |    | B1 | B1 | B1 |
+  |    |    |    |    |    |    |    |
+  +----+----+----+----+----+----+----+
+
+Soluzione manuale
+-----------------
+Il problema è noto come 'Rane (Frogs and Toads Puzzle)'.
+La soluzione ottimale per tre rane nere e tre rane bianche richiede 15 mosse.
+Le regole sono:
+- Le rane nere possono muoversi soltanto verso destra.
+- Le rane bianche possono muoversi soltanto verso sinistra.
+- Una rana può avanzare di una casella se quella successiva è vuota.
+- Una rana può saltare sopra una sola rana di colore opposto, se la casella successiva è vuota.
+- Non sono consentiti salti sopra due o più rane.
+Utilizziamo una soluzione ottimale (15 mosse) precalcolata manualmente.
+Le posizioni delle caselle sono numerate da 1 a 7.
+
+(define (rane)
+  (local (st mosse a)
+    (setq st "NNN_BBB")
+    ;(setq st "BBB_NNN")
+    ; Sequenza ottimale: (partenza destinazione)
+    (setq mosse '(
+      (3 4) (5 3) (6 5) (4 6) (2 4)
+      (1 2) (3 1) (5 3) (7 5) (6 7)
+      (4 6) (2 4) (3 2) (5 3) (4 5)))
+    (println "Posizione iniziale: " st)
+    (dolist (m mosse)
+      (setq a (explode st))
+      (setf (a (- (m 1) 1)) (a (- (m 0) 1)))
+      (setf (a (- (m 0) 1)) "_")
+      (setq st (join a ""))
+      (println (format "%2d: %s  (%d -> %d)"
+        (+ $idx 1) st (m 0) (m 1))))
+    (println "Posizione finale: " st)
+    (println "Numero di mosse: " (length mosse))
+  ))
+
+(rane)
+;-> Posizione iniziale: NNN_BBB
+;->  1: NN_NBBB  (3 -> 4)
+;->  2: NNBN_BB  (5 -> 3)
+;->  3: NNBNB_B  (6 -> 5)
+;->  4: NNB_BNB  (4 -> 6)
+;->  5: N_BNBNB  (2 -> 4)
+;->  6: _NBNBNB  (1 -> 2)
+;->  7: BN_NBNB  (3 -> 1)
+;->  8: BNBN_NB  (5 -> 3)
+;->  9: BNBNBN_  (7 -> 5)
+;-> 10: BNBNB_N  (6 -> 7)
+;-> 11: BNB_BNN  (4 -> 6)
+;-> 12: B_BNBNN  (2 -> 4)
+;-> 13: BB_NBNN  (3 -> 2)
+;-> 14: BBBN_NN  (5 -> 3)
+;-> 15: BBB_NNN  (4 -> 5)
+;-> Posizione finale: BBB_NNN
+;-> Numero di mosse: 15
+
+Perché 15 mosse sono il minimo?
+Possiamo dimostrarlo senza ricorrere alla simulazione.
+1) Ogni rana nera deve superare tutte e tre le rane bianche.
+Con tre rane nere e tre bianche abbiamo quindi 3 x 3 = 9 attraversamenti.
+Ciascun attraversamento richiede un salto.
+2) Ogni rana deve inoltre avanzare almeno una volta nella direzione del proprio movimento.
+Abbiamo quindi almeno 6 avanzamenti.
+Di conseguenza: 9 + 6 = 15
+La sequenza codificata raggiunge esattamente questo limite, quindi è ottimale.
+
+Soluzione generale
+------------------
+Scriviamo una funzione che calcola una soluzione generale per qualunque N.
+
+Usiamo una ricerca BFS (Breadth-First Search) perché:
+- Ogni mossa ha costo 1.
+- Esplora prima tutte le configurazioni raggiungibili con una mossa, poi quelle con due mosse, e così via.
+- La prima volta che raggiunge la configurazione finale, ha necessariamente trovato una soluzione con il numero minimo di mosse.
+- Utilizzando una lista delle configurazioni già visitate, evita di esplorare più volte lo stesso stato.
+
+(define (rane-BFS N show)
+  (local (inizio fine coda visitati testa stato vuoto
+          mosse prossimo origine dest percorso)
+    ; Configurazioni iniziale e finale.
+    (setq inizio (append (dup "N" N) "_" (dup "B" N)))
+    (setq fine (append (dup "B" N) "_" (dup "N" N)))
+    ; Coda FIFO e lista associativa degli stati visitati.
+    (setq coda (list inizio))
+    (setq visitati (list (list inizio "START")))
+    (setq testa 0)
+    (setq percorso nil)
+    ; Ricerca BFS.
+    (while (and (< testa (length coda)) (nil? percorso))
+      (setq stato (coda testa))
+      (setq testa (+ testa 1))
+      (if (= stato fine)
+        (setq percorso true)
+        (begin
+          (setq vuoto (find "_" stato))
+          (setq mosse '())
+          ; Rana nera: avanza o salta verso destra.
+          (if (and (> vuoto 0)
+                   (= (stato (- vuoto 1)) "N"))
+            (push (list (- vuoto 1) vuoto) mosse -1))
+          (if (and (> vuoto 1)
+                   (= (stato (- vuoto 2)) "N"))
+            (push (list (- vuoto 2) vuoto) mosse -1))
+          ; Rana bianca: avanza o salta verso sinistra.
+          (if (and (< vuoto (* 2 N))
+                   (= (stato (+ vuoto 1)) "B"))
+            (push (list (+ vuoto 1) vuoto) mosse -1))
+          (if (and (< vuoto (- (* 2 N) 1))
+                   (= (stato (+ vuoto 2)) "B"))
+            (push (list (+ vuoto 2) vuoto) mosse -1))
+          ; Genera le nuove configurazioni.
+          (dolist (m mosse)
+            (setq origine (m 0))
+            (setq dest (m 1))
+            (setq prossimo (explode stato))
+            (setf (prossimo dest) (prossimo origine))
+            (setf (prossimo origine) "_")
+            (setq prossimo (join prossimo ""))
+            ; Aggiunge soltanto configurazioni non visitate.
+            (if (not (assoc prossimo visitati))
+              (begin
+                (push (list prossimo stato) visitati)
+                (push prossimo coda -1)))))))
+    ; Ricostruisce il percorso ottimale.
+    (if percorso
+      (begin
+        (setq stato fine)
+        (setq percorso (list fine))
+        (while (!= stato inizio)
+          (setq stato (lookup stato visitati))
+          (push stato percorso -1))
+        (if show (dolist (s percorso) (println s)))
+        (println "Numero di mosse: " (- (length percorso) 1))
+        percorso)
+      (println "Nessuna soluzione"))))
+
+Proviamo:
+
+(rane-BFS 1)
+;-> Numero di mosse: 3
+;-> ("B_N" "BN_" "_NB" "N_B")
+
+(rane-BFS 2 true)
+;-> BB_NN
+;-> BBN_N
+;-> B_NBN
+;-> _BNBN
+;-> NB_BN
+;-> NBNB_
+;-> NBN_B
+;-> N_NBB
+;-> NN_BB
+;-> Numero di mosse: 8
+;-> ("BB_NN" "BBN_N" "B_NBN" "_BNBN" "NB_BN" "NBNB_" "NBN_B" "N_NBB" "NN_BB")
+
+(rane-BFS 3)
+;-> Numero di mosse: 15
+;-> ("BBB_NNN" "BBBN_NN" "BB_NBNN" "B_BNBNN" "BNB_BNN" "BNBNB_N" "BNBNBN_"
+;->  "BNBN_NB" "BN_NBNB" "_NBNBNB" "N_BNBNB" "NNB_BNB" "NNBNB_B" "NNBN_BB"
+;->  "NN_NBBB" "NNN_BBB")
+
+(rane-BFS 4)
+;-> Numero di mosse: 24
+;-> ("BBBB_NNNN" "BBBBN_NNN" "BBB_NBNNN" "BB_BNBNNN" "BBNB_BNNN" "BBNBNB_NN"
+;->  "BBNBNBN_N" "BBNBN_NBN" "BBN_NBNBN" "B_NBNBNBN" "_BNBNBNBN" "NB_BNBNBN"
+;->  "NBNB_BNBN" "NBNBNB_BN" "NBNBNBNB_" "NBNBNBN_B" "NBNBN_NBB" "NBN_NBNBB"
+;->  "N_NBNBNBB" "NN_BNBNBB" "NNNB_BNBB" "NNNBNB_BB" "NNNBN_BBB" "NNN_NBBBB"
+;->  "NNNN_BBBB")
+
+La funzione è inutilizzabie per valori di N superiori a un paio di decine.
+
+(time (println (length (rane-BFS 10))))
+;-> Numero di mosse: 120
+;-> 121
+;-> 3913.059
+(time (println (length (rane-BFS 11))))
+;-> Numero di mosse: 143
+;-> 144
+;-> 22371.703
+(time (println (length (rane-BFS 12))))
+;-> Numero di mosse: 168
+;-> 169
+;-> 171387.628
+
+(map (fn(x) (- (length (rane-BFS x)) 1)) (sequence 1 10))
+;-> (3 8 15 24 35 48 63 80 99 120)
+
+Questa è una sequenza conosciuta:
+
+Sequenza OEIS A005563:
+a(n) = n*(n+2) = (n+1)^2 - 1.
+  0, 3, 8, 15, 24, 35, 48, 63, 80, 99, 120, 143, 168, 195, 224, 255,
+  288, 323, 360, 399, 440, 483, 528, 575, 624, 675, 728, 783, 840,
+  899, 960, 1023, 1088, 1155, 1224, 1295, 1368, 1443, 1520, 1599,
+  1680, 1763, 1848, 1935, 2024, 2115, 2208, 2303, 2400, 2499, 2600, ...
+
+
+------------------------------------
+Indovinare il maggiore di tre numeri
+------------------------------------
+
+Consideriamo il seguente gioco:
+Su 3 foglietti identici vengono scritti 3 numeri diversi.
+I foglietti vengono coperti.
+Lo scopo è scegliere il numero più grande.
+Per fare questo possiamo agire nel modo seguente:
+1) Scegliere uno qualunque dei foglietti.
+2) Se pensiamo che quel numero sia il più grande, allora ci fermiamo.
+Altrimenti possiamo scegliere un secondo foglietto.
+3) Anche questa volta se pensiamo che quel numero sia il più grande, allora ci fermiamo.
+Altrimenti possiamo scegliere il terzo foglietto.
+Nota: il foglietto selezionato per ultimo rappresenta il numero scelto
+
+Quanto vale la probabilità di individuare il numero più grande?
+
+Strategia
+---------
+Giriamo il primo foglietto e poi giriamo anche il secondo.
+Se il secondo numero è maggiore del primo, ci fermiamo.
+Altrimenti (se è minore), passiamo al terzo.
+
+Vediamo una simulazione della strategia.
+
+(define (tre N)
+  (let ( (choice nil) (nums (slice (randomize (sequence 1 N)) 0 3)) )
+    (if (> (nums 1) (nums 0))
+        (setq choice (nums 1))
+        (setq choice (nums 2)))
+    ;(println nums { } choice)
+    (= choice (apply max nums))))
+
+(seed (time-of-day) true)
+(map (fn(x) (tre 100)) (sequence 1 10))
+;-> (true nil nil true true true true true nil nil)
+
+(define (simula N iter)
+  (let (total 0)
+    (for (i 1 iter)
+      (if (tre N) (++ total)))
+    (div total iter)))
+
+Proviamo:
+
+(simula 10 1e5)
+;-> 0.5009
+(simula 100 1e5)
+;-> 0.50044
+(simula 10000 1e5)
+;-> 0.49968
+
+Dimostrazione
+-------------
+Se indichiamo i tre numeri come L (Low, il più basso), M (Median, quello intermedio) e H (High, il più alto), esistono sei possibili combinazioni:
+
+  1) L M H (perde)
+  2) L H M (vince)
+  3) M H L (vince)
+  4) M L H (vince)
+  5) H L M (perde)
+  6) H M L (perde)
+
+Poichè ci sono 3 possibilità di vincita e 3 di perdita, abbiamo il 50% di probabilità di indovinare il numero più alto.
+
 ============================================================================
 

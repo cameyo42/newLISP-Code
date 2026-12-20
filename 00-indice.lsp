@@ -3891,6 +3891,12 @@ NOTE LIBERE 41
   Probabilità di intersezioni di intervalli
   Riduzione di iscritti
   Urne magnetiche
+  Soldati in battaglia
+  Biliardo tris
+  Numeri casuali diversi (Floyd)
+  Configurazione di monete
+  Rane saltellanti
+  Indovinare il maggiore di tre numeri
 
 PROBLEMI SUI DADI
 =================

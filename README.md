@@ -76,7 +76,7 @@ List of Files (Topics):
 46) Note libere 38 (80)
 47) Note libere 39 (80)
 48) Note libere 40 (80)
-49) Note libere 41 (30)
+49) Note libere 41 (36)
 96) Problemi sui dadi (80)
 97) Appendici (34)
 98) Bibliografia
