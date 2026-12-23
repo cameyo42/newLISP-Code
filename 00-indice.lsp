@@ -3897,6 +3897,10 @@ NOTE LIBERE 41
   Configurazione di monete
   Rane saltellanti
   Indovinare il maggiore di tre numeri
+  Catena spezzata
+  Travasi di palline
+  Sequenza di lettere
+  Cerchi a contatto che ruotano
 
 PROBLEMI SUI DADI
 =================

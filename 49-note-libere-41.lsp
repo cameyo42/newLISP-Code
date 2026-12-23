@@ -3156,6 +3156,10 @@ Chiaramente deve risultare N >= M.
 
 Primo metodo (randomize)
 ------------------------
+Creare la sequenza dei numeri da 1 a N (sequence)
+Mischiare i numeri della sequenza (randomize)
+Prendere i primi M numeri della sequenza mischiata (slice)
+
 (define (rand-unique M N)
   (slice (randomize (sequence 1 N)) 0 M))
 
@@ -3179,7 +3183,7 @@ La funzione richiede soltanto M iterazioni e memorizza M numeri, indipendentemen
 Comunque questa implementazione usa ref su una lista, quindi la ricerca delle collisioni costa O(M) per iterazione, quindi la complessità complessiva è O(M^2).
 Inoltre usiamo una lista per verificare le collisioni (per M molto grande sarebbe preferibile una struttura hash).
 
-(define (rnd-unique M N)
+(define (rand-floyd M N)
   (local (res x)
     ; Inizializza la lista che conterra' i numeri estratti.
     ; La lista conterra' esattamente M elementi distinti.
@@ -3208,6 +3212,7 @@ Proviamo:
 ;-> (1 2 3 4 5 6 7 8 9 10)
 
 Versione senza commenti:
+
 (define (rand-floyd M N)
   (local (res x)
     (setq res '())
@@ -3217,6 +3222,40 @@ Versione senza commenti:
         (push j res -1)
         (push x res -1)))
     res))
+
+Vediamo la velocità delle due funzioni:
+
+(time (rand-unique 10 100) 1e5)
+;-> 190.454
+(time (rand-floyd 10 100) 1e5)
+;-> 192.975
+
+(time (rand-unique 50 100) 1e5)
+;-> 216.189
+(time (rand-floyd 50 100) 1e5)
+;-> 1434.759
+
+(time (rand-unique 100 100) 1e5)
+;-> 241.492
+(time (rand-floyd 100 100) 1e5)
+;-> 2900.229
+
+(time (rand-unique 10 10000) 1e4)
+;-> 5099.947
+(time (rand-floyd 10 10000) 1e4)
+;-> 20.31
+
+(time (rand-unique 1000 10000) 1e3)
+;-> 555.187
+(time (rand-floyd 1000 10000) 1e3)
+;-> 4122.906
+
+(time (rand-unique 5000 10000) 1e3)
+;-> 610.112
+(time (rand-floyd 5000 10000) 1e3)
+;-> 104505.495
+
+Conviene sempre 'rand-unique' tranne il caso in cui M è grande e N è piccolo.
 
 
 ------------------------
@@ -3554,6 +3593,210 @@ Se indichiamo i tre numeri come L (Low, il più basso), M (Median, quello interm
   6) H M L (perde)
 
 Poichè ci sono 3 possibilità di vincita e 3 di perdita, abbiamo il 50% di probabilità di indovinare il numero più alto.
+
+
+---------------
+Catena spezzata
+---------------
+
+Abbiamo 5 pezzi di catena ognuno composto da 3 anelli.
+Dobbiamo unire i 5 pezzi per formare una catena unica lunga 15 anelli.
+
+  Pezzo 1         Pezzo 2         Pezzo 3         Pezzo 4         Pezzo 5 
+ /--\/--\/--\    /--\/--\/--\    /--\/--\/--\    /--\/--\/--\    /--\/--\/--\  
+ \--/\--/\--/    \--/\--/\--/    \--/\--/\--/    \--/\--/\--/    \--/\--/\--/
+
+Per unire due pezzi bisogna aprire un anello di un pezzo, inserire l'anello dell'altro pezzo e poi richiudere l'anello.
+Qual è il numero minimo di anelli da aprire per creare una catena unica?
+
+Soluzione
+---------
+Basta aprire 3 anelli.
+Apriamo tutti e tre gli anelli di un singolo pezzo di catena, ottenendo così quattro pezzi separati, che poi uniamo tra loro utilizzando i tre anelli aperti.
+
+                  Pezzo 1:  anello 1        anello2         anello3         
+                             /--\            /--\            /--\
+                             \--/            \--/            \--/
+                  Pezzo 2     |   Pezzo 3     |   Pezzo 4     |   Pezzo 5 
+                 /--\/--\/--\ |  /--\/--\/--\ |  /--\/--\/--\ |  /--\/--\/--\  
+                 \--/\--/\--/    \--/\--/\--/    \--/\--/\--/    \--/\--/\--/
+
+
+------------------
+Travasi di palline
+------------------
+
+Abbiamo due urne che contengono delle palline.
+L'urna A contiene 100 palline Rosse, l'urna B contiene 100 palline Blu.
+Adesso applichiamo i passi seguenti un dato numero di volte:
+1) Prendiamo 10 palline a caso dall'urna A e le mettiamo dentro l'urna B
+2) Prendiamo 10 palline a caso dall'urna B e le mettiamo dentro l'urna A
+Calcolare la distribuzione finale delle palline delle due urne.
+
+Scriviamo una funzione che simula questo processo.
+
+; Simula il travaso di palline da due urne
+; N = numero di palline nell'urna A
+; M = numero di palline nell'urna B
+; K = numero di palline per ogni travaso
+; iter = numero di travasi da effettuare (1 travaso = da A a B oppure da B a A)
+(define (travasi N M K iter)
+  (local (lst-A lst-B ball-a ball-b conta-a conta-b)
+    (setq lst-A (dup 'a N))
+    (setq lst-B (dup 'b N))
+    (for (i 1 (* 2 iter))
+      (if (odd? i)
+        (begin
+          (setq lst-A (randomize lst-A))
+          (setq ball-a (slice lst-A 0 K))
+          (setq lst-A (slice lst-A K))
+          (setq lst-B (append ball-a lst-B)))
+        (begin
+          (setq lst-B (randomize lst-B))
+          (setq ball-b (slice lst-B 0 K))
+          (setq lst-B (slice lst-B K))
+          (setq lst-A (append ball-b lst-A))))
+      (setq conta-a (length (ref-all 'a lst-A)))
+      (setq conta-b (length (ref-all 'b lst-A)))
+      (println "A: " lst-A { - } conta-a " a, " conta-b " b")
+      (setq conta-a (length (ref-all 'a lst-B)))
+      (setq conta-b (length (ref-all 'b lst-B)))
+      (println "B: " lst-B { - } conta-a " a, " conta-b " b")
+      (read-line)) '>))
+
+Proviamo:
+
+(travasi 10 10 3 3)
+;-> A: (a a a a a a a) - 7 a, 0 b
+;-> B: (a a a b b b b b b b b b b) - 3 a, 10 b
+;-> 
+;-> A: (a b b a a a a a a a) - 8 a, 2 b
+;-> B: (a b b b b a b b b b) - 2 a, 8 b
+;-> 
+;-> A: (b a a a a b a) - 5 a, 2 b
+;-> B: (a a a a b b b b a b b b b) - 5 a, 8 b
+;-> 
+;-> A: (a b b b a a a a b a) - 6 a, 4 b
+;-> B: (a b b b b a a b a b) - 4 a, 6 b
+;-> 
+;-> A: (a a b b a a a) - 5 a, 2 b
+;-> B: (b b a a b b b b a a b a b) - 5 a, 8 b
+;-> 
+;-> A: (a b a a a b b a a a) - 7 a, 3 b
+;-> B: (a b a b b a b b b b) - 3 a, 7 b
+
+
+-------------------
+Sequenza di lettere
+-------------------
+
+Abbiamo la seguente sequenza: U D T Q C S S O N ...
+Come prosegue la sequenza?
+
+Soluzione
+---------
+  U D T Q C S S O N (D) (U) (D) ...
+  Uno Due Tre Quattro Cinque Sei Sette Otto Nove (Dieci) (Undici) (Dodici) ...
+
+
+-----------------------------
+Cerchi a contatto che ruotano
+-----------------------------
+
+Abbiamo N cerchi con raggi (r1..rN) allineati e a contatto che formano una catena aperta.
+Ruotando uno qualunque dei cerchi, ruotano anche tutti gli altri (come se fossero ruote dentate collegate tra loro).
+Supponiamo di ruotare un cerchio di Alfa gradi, calcolare le rotazioni di tutti gli altri cerchi.
+
+Quando due cerchi sono a contatto senza slittamento, le velocità tangenziali nei punti di contatto devono essere uguali in modulo e opposte in verso.
+Consideriamo due cerchi consecutivi di raggi r(i) e r(i+1) e velocità angolari w(i) e w(i+1).
+La velocità tangenziale sulla circonferenza v(i) vale:
+
+  v(i) = r(i)*w(i)
+
+Uguagliando le velocità tangenziali nei punti di contatto (condizione di non slittamento):
+
+  r(i)*w(i) = -r(i+1)*w(i+1)
+
+Quindi:
+
+  w(i+1) = - w(i) * r(i)/r(i+1))
+
+La stessa relazione vale per gli angoli di rotazione, purché si considerino rotazioni con segno.
+
+Formula generale
+Supponiamo di ruotare il cerchio di indice K di un angolo Alfa.
+Per un cerchio qualsiasi di indice (i):
+
+  alpha(i) = (-1)^(i-K) * alpha(K) * (r(K)/r(i))
+
+Questa formula vale sia a sinistra sia a destra del cerchio iniziale.
+
+Esempio:
+Consideriamo cinque cerchi con raggi: (10 20 30 40 50).
+Ruotiamo il terzo cerchio (raggio = 30) di 90 gradi.
+Otteniamo:
+  +---------+--------+-----------+
+  | Cerchio | Raggio | Rotazione |
+  +---------+--------+-----------+
+  | 1       | 10     | +270°     |
+  | 2       | 20     | -135°     |
+  | 3       | 30     | +90°      |
+  | 4       | 40     | -67.5°    |
+  | 5       | 50     | +54°      |
+  +---------+--------+-----------+
+Osserviamo due proprietà:
+1) I cerchi adiacenti ruotano in direzioni opposte.
+2) L'ampiezza della rotazione è inversamente proporzionale al raggio.
+
+(define (rotazioni raggi K alfa)
+  (local (out rk)
+    (setq out '())
+    (setq rk (raggi K))
+    (dolist (r raggi)
+      (push (mul alfa rk (div (pow -1 (- $idx K)) r)) res -1))
+    res))
+
+(rotazioni '(10 20 30 40 50) 2 90)
+;-> (270 -135 90 -67.5 54)
+
+La formula precedente vale per una catena di cerchi, nella quale ogni cerchio è in contatto soltanto con quelli adiacenti.
+Quando ci sono più contatti, bisogna considerare ogni coppia di cerchi a contatto.
+Per due cerchi (i) e (j), in contatto esterno e senza slittamento:
+
+  r(i)*w(i) + r(j)*w(j) = 0
+
+Da cui:
+
+  w(j) = -w(i) * (r(i)/r(j))
+
+Caso di tre cerchi tutti a contatto tra loro
+Supponiamo tre cerchi con raggi (r1,r2,r3), ciascuno tangente agli altri due.
+Le condizioni sono:
+
+1) r1*w1 + r2*w2 = 0
+2) r2*w2 + r3*w3 = 0 
+3) r1*w1 + r3*w3 = 0
+
+Dalle prime due equazioni:
+
+  r3*w3 = r1*w1
+
+Ma dalla terza:
+
+  r3*w3 = -r1*w1
+
+Pertanto:
+
+ w1 = w2 = w3 = 0
+
+Questo significa che tre cerchi rigidi, tutti a contatto esterno tra loro, non possono ruotare senza slittamento.
+Si tratta di un caso particolare di una proprietà generale:
+a) Una catena aperta di ruote può ruotare.
+b) Un circuito chiuso con un numero dispari di contatti esterni non può ruotare.
+c) Un circuito chiuso con un numero pari di contatti può ruotare, almeno per quanto riguarda la compatibilità delle velocità angolari.
+Naturalmente, quest'ultima condizione riguarda soltanto la compatibilità cinematica: la geometria dei contatti e la loro disposizione devono essere fisicamente realizzabili.
+
+Vedi anche "Ruote dentate" su "Note libere 11".
 
 ============================================================================
 

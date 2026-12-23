@@ -2424,6 +2424,7 @@ Per riallinearsi la prima ruota (10 denti) fa un giro e la seconda ruota (2 dent
 (allinea (sequence 1 10))
 ;-> (2520 1260 840 630 504 420 360 315 280 252)
 
+Vedi anche "Cerchi a contatto che ruotano" su "Note libere 41".
 
 ---------------
 curry e hayashi
