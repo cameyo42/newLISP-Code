@@ -3901,6 +3901,10 @@ NOTE LIBERE 41
   Travasi di palline
   Sequenza di lettere
   Cerchi a contatto che ruotano
+  Sequenza 0-additiva
+  Coppie di numeri che sommano ad uno stesso numero
+  Divisione della posta
+  Il cavallo pigro
 
 PROBLEMI SUI DADI
 =================

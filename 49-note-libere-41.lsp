@@ -3798,5 +3798,401 @@ Naturalmente, quest'ultima condizione riguarda soltanto la compatibilità cinema
 
 Vedi anche "Ruote dentate" su "Note libere 11".
 
+
+-------------------
+Sequenza 0-additiva
+-------------------
+
+Calcolare la sequenza dei numeri che non possono essere ottenuti sommando due numeri diversi precedenti.
+La sequenza inizia con 1,2.
+Poi continua nel modo segunte:
+Il 3 può essere ottenuto come 1+2, quindi 3 non è nella sequenza.
+Il 4 non può essere ottenuto sommando due numeri diversi precedenti (1,2), quindi il 4 è nella sequenza: 1,2,4,...
+Il 5 può essere ottenuto come 1+4, quindi 5 non è nella sequenza.
+Il 6 può essere ottenuto come 1+5, quindi 6 non è nella sequenza.
+Il 7 non può essere ottenuto sommando due numeri diversi precedenti (1,2,4), quindi il 7 è nella sequenza: 1,2,4,7,...
+ecc.
+
+Sequenza OEIS A033627:
+0-additive sequence: not the sum of any previous pair.
+  1, 2, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46, 49, 52,
+  55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94, 97, 100, 103,
+  106, 109, 112, 115, 118, 121, 124, 127, 130, 133, 136, 139, 142, 145,
+  148, 151, 154, 157, 160, 163, 166, 169, 172, 175, ...
+
+Formula: a(n) = 3*n - 5, per n > 2
+
+; Verifica se un numero è somma di due numeri (con indici diversi) di una lista di interi
+(define (somma2? num lst)
+  (let ( (found nil) (len (length lst)) )
+    (for (i 0 (- len 2) 1 found)
+      (for (j (+ i 1) (- len 1) 1 found)
+        (if (= num (+ (lst i) (lst j))) (setq found true))))
+    found))
+
+(define (seq limite)
+  (let ( (out '(1 2)) (cur 3) (k 1) )
+    (while (< k limite)
+      (while (somma2? cur out)
+        (++ cur))
+      (push cur out -1)
+      (++ cur)
+      (++ k))
+    out))
+
+(seq 50)
+;-> (1 2 4 7 10 13 16 19 22 25 28 31 34 37 40 43 46 49 52
+;->  55 58 61 64 67 70 73 76 79 82 85 88 91 94 97 100 103
+;->  106 109 112 115 118 121 124 127 130 133 136 139 142 145 148)
+
+(define (seq-math limite)
+  (let (out '(1 2))
+    (for (i 3 limite)
+      (push (- (* 3 i) 5) out -1))
+    out))
+
+(seq-math 30)
+;-> (1 2 4 7 10 13 16 19 22 25 28 31 34 37 40 43 46 49 52
+;->  55 58 61 64 67 70 73 76 79 82 85)
+
+
+-------------------------------------------------
+Coppie di numeri che sommano ad uno stesso numero
+-------------------------------------------------
+
+Abbiamo una lista di M interi (non necessariamente distinti) e un numero N.
+Trovare tutte le coppie di elementi la cui somma è N, imponendo che ogni elemento della lista possa essere utilizzato al massimo una volta.
+Quindi non dobbiamo cercare semplicemente tutte le coppie possibili, ma costruire un insieme di coppie disgiunte.
+
+Esempi:
+  N = 4
+  lista = (1 2 3 2 2))
+  Output = ((1 3 0 2) (2 2 1 3))
+L'output è una lista che contiene elementi del tipo:
+  (num1 num2 indice1 indice2)
+
+  N = 6
+  lista = (1 1 1 1 1 1 1 1 1)
+  Output = ((1 1 0 1) (1 1 2 3) (1 1 4 5) (1 1 6 7))
+
+L'algoritmo consiste sostanzialmente in un doppio ciclo 'for' con verifica di ogni coppia possibile
+La funzione adotta una strategia greedy (prima coppia disponibile).
+Comunque, poiché tutte le coppie devono avere la stessa somma, la strategia greedy trova effettivamente il massimo numero di coppie disgiunte.
+È una soluzione semplice e gestisce correttamente anche valori ripetuti, distinguendo gli elementi attraverso i loro indici.
+La complessità è O(M^2) nel caso peggiore, con M elementi.
+
+(define (somma2 num lst)
+  (let ( (out '()) (found nil) (len (length lst)) (used '()) )
+    (for (i 0 (- len 2) 1)
+      (setq found nil)
+      (for (j (+ i 1) (- len 1) 1 found)
+        (when (and (= num (+ (lst i) (lst j))) ; somma corretta?
+                   (nil? (ref i used)) ; indice usato?
+                   (nil? (ref j used))); indice usato?
+          (setq found true)
+          (push i used) ; imposta come indice usato
+          (push j used) ; imposta come indice usato
+          (push (list (lst i) (lst j) i j) out -1))))
+    out))
+
+Proviamo:
+
+(somma2 4 '(1 2 3 2 2))
+;-> ((1 3 0 2) (2 2 1 3))
+(somma2 2 '(1 1 1 1 1 1 1 1 1))
+;-> ((1 1 0 1) (1 1 2 3) (1 1 4 5) (1 1 6 7))
+
+La funzione è molto lenta.
+
+(setq L1 (rand 100 100))
+(somma2 10 L1)
+;-> ((6 4 20 71) (9 1 79 86))
+(time (somma2 10 L1) 1e3)
+;-> 816.843
+
+(setq L2 (rand 1000 1000))
+(somma2 10 L2)
+;-> ((8 2 199 695) (9 1 209 855) (6 4 355 497))
+(time (somma2 10 L2) 1e3)
+;-> 511840.689
+
+Proviamo ad utilizzare un vettore al posto della lista.
+
+(setq V1 (array (length L1) L1))
+(somma2 10 V1)
+;-> ((6 4 20 71) (9 1 79 86))
+(time (somma2 10 V1) 1e3)
+;-> 510.606
+
+(setq V2 (array (length L2) L2))
+(somma2 10 V2)
+;-> ((8 2 199 695) (9 1 209 855) (6 4 355 497))
+(time (somma2 10 V2) 1e3)
+;-> 49893.637
+
+Al crescere del numero di elementi M il vettore è molto più veloce.
+
+
+---------------------
+Divisione della posta
+---------------------
+
+Due amici A e B si sfidano al seguente gioco:
+- A turno A e B lanciano una moneta.
+- Se esce Testa allora il punteggio di A aumenta di 1.
+- Se esce Croce allora il punteggio di B aumenta di 1.
+- Chi arriva prima a 3, vince la posta.
+
+Durante una partita, con il punteggio di 2 per A e 1 per B, devono interrompere per ragioni di forza maggiore.
+Come deve essere divisa la posta tra A e B?
+
+Con il punteggio di 2 a 1, servono al massimo altri 2 lanci per terminare il gioco e determinare il vincitore.
+Vediamo i futuri risultati possibili di 2 lanci di moneta:
+1) Testa Testa  --> vince A  
+2) Testa Croce  --> vince A
+3) Croce Croce  --> vince B
+4) Croce Testa  --> vince A
+Quindi 3 volte vince A e 1 volta B, quindi la posta va divisa nel modo seguente:
+- 75% ad A
+- 25% a B
+
+Caso generale
+La partita viene interrotta con il punteggio di M a N e occorrono K punti per vincere (con K > M,N).
+
+Il problema può essere risolto senza simulare tutte le possibili sequenze di lanci, utilizzando una somma di coefficienti binomiali.
+Poniamo:
+- N punteggio attuale di A.
+- M punteggio attuale di B.
+- K punteggio necessario per vincere.
+A deve ottenere ancora (K-N) teste, mentre B deve ottenere ancora (K-M) croci.
+A vince se ottiene il suo ultimo punto prima che B ottenga il suo ultimo punto.
+Indichiamo con: 
+a = K - N il numero di teste ancora necessarie ad A 
+b = K - M il numero di croci ancora necessarie a B.
+La probabilità che vinca A è:
+
+  P(A)=Sum[j=0,(b-1)](binom(a+j-1,j)*(1/2^(a+j))
+
+La probabilità che vinca B è semplicemente:
+
+  P(B) = 1 - P(A)
+
+Possiamo calcolare la somma senza utilizzare fattoriali, aggiornando progressivamente ciascun termine attraverso una relazione ricorrente.
+In questo modo non dobbiamo generare tutte le sequenze possibili di lanci.
+Il numero di iterazioni è semplicemente (K-M), indipendentemente dal numero totale di partite teoricamente possibili.
+
+(define (posta N M K)
+  (local (a b p val)
+    ; Verifica che la partita sia ancora in corso.
+    ; Se uno dei due giocatori ha già raggiunto K punti,
+    ; la partita è terminata e non occorre dividere la posta.
+    (if (or (>= N K) (>= M K))
+        nil
+        (begin
+          ; Calcola quanti punti mancano ad A e B per vincere.
+          ; A deve ottenere ancora a teste.
+          ; B deve ottenere ancora b croci.
+          (setq a (sub K N))
+          (setq b (sub K M))
+          ; Inizializza la probabilità di vittoria di A.
+          (setq p 0)
+          ; Primo termine della sommatoria.
+          ; Rappresenta la probabilità che A ottenga
+          ; tutte le a teste consecutive necessarie
+          ; senza che B ottenga alcuna croce.
+          (setq val (div 1 (pow 2 a)))
+          ; Consideriamo tutti i possibili casi in cui
+          ; B ottiene da zero a b-1 croci prima che A
+          ; raggiunga il punteggio necessario per vincere.
+          ; Per ogni j:
+          ; - B ha ottenuto j croci.
+          ; - A ottiene la sua ultima testa.
+          ; - Le precedenti a+j-1 estrazioni contengono
+          ;   a-1 teste e j croci, in qualsiasi ordine.
+          ; Il numero di sequenze corrispondenti è:  C(a+j-1, j)
+          ; Ogni sequenza ha probabilità: 1 / 2^(a+j)
+          ; La somma di questi termini fornisce
+          ; la probabilità complessiva di vittoria di A.
+          (for (j 0 (sub b 1))
+            ; Aggiunge alla probabilità totale
+            ; il termine relativo al caso corrente.
+            (setq p (add p val))
+            ; Calcola il termine successivo senza
+            ; dover ricalcolare il coefficiente binomiale.
+            ; Se val(j) è il termine corrente, allora:
+            ; val(j+1) = val(j) * (a+j) / (2*(j+1))
+            ; Questa relazione deriva dalla proprietà
+            ; ricorrente dei coefficienti binomiali.
+            (setq val (mul val
+                           (div (add a j)
+                                (mul 2 (add j 1)))))
+          )
+          ; La probabilità di vittoria di B è il complemento
+          ; della probabilità di vittoria di A.
+          ; Moltiplicando per 100 otteniamo le percentuali
+          ; di divisione della posta.
+          ; Il risultato è una lista: (percentuale-A percentuale-B)
+          (list (mul p 100)
+                (mul (sub 1 p) 100))))))
+
+Versione senza commenti:
+
+(define (posta N M K)
+  (local (a b p val)
+    (if (or (<= K N) (<= K M))
+        nil
+        (begin
+          (setq a (- K N))
+          (setq b (- K M))
+          (setq p 0)
+          (setq val (div 1 (pow 2 a)))
+          (for (j 0 (- b 1))
+            (setq p (add p val))
+            (setq val (mul val
+                            (div (+ a j) (* 2 (+ j 1))))))
+          (list (mul p 100)
+                (mul (sub 1 p) 100))))))
+
+Proviamo:
+
+(posta 1 2 5)
+;-> (34.25 65.525)
+(posta 2 1 3)
+;-> (75 25)
+(posta 0 0 3)
+;-> (50 50)
+(posta 2 2 3)
+;-> (50 50)
+(posta 2 0 3)
+;-> (87.5 12.5)
+(posta 1 2 5)
+;-> (34.25 65.525)
+
+
+----------------
+Il cavallo pigro
+----------------
+
+Un cavallo ha percorso 700 Km in 7 giorni, dimezzando la sua velocità ogni giorno.
+Quanti Km ha percorso in ognuno dei 7 giorni?
+Questo problema è contenuto in uno dei libri "Suanjing shishu" (The Ten Computation Canons) scritto da Zhang Qiujian Suan Jing tra il 466 e 485 D.C.
+
+La velocità del cavallo si dimezza ogni giorno, quindi anche la distanza percorsa ogni giorno si dimezza.
+Indichiamo con x i chilometri percorsi il primo giorno.
+
+Le distanze sono:
+
+  x + x/2 + x/4 + x/ 8 + x/16 + x/32 + x/64 = 700
+
+Moltiplicando per 64:
+
+  127x = 44800  -->  x = 44800/127 = 352.7559...
+
+Le distanze percorse nei sette giorni sono:
+
+  +------------+-------------+
+  | Giorno     | Km percorsi |
+  +------------+-------------+
+  | 1          | 352.7559    |
+  | 2          | 176.3780    |
+  | 3          |  88.1890    |
+  | 4          |  44.0945    |
+  | 5          |  22.0472    |
+  | 6          |  11.0236    |
+  | 7          |   5.5118    |
+  +------------+-------------+
+  | Totale     | 700         |
+  +------------+-------------+
+
+Quindi il primo giorno ha percorso circa 352.76 Km e ogni giorno successivo la metà del precedente.
+
+Indicando con d(n) la distanza percorsa nell'n-esimo giorno:
+
+          700*2^(7-n)
+  d(n) = -------------, con n = 1,2,3,...,7
+              127
+
+Più in generale, per N giorni e una distanza totale D:
+
+          D*2^(N-n) 
+  d(n) = -----------
+           2^(N-1)
+
+Se la velocità viene moltiplicata ogni giorno per 1/K (invece che 1/2), la distanza percorsa segue una progressione geometrica di ragione 1/K.
+Indichiamo con:
+- D la distanza totale;
+- N il numero di giorni;
+- K il fattore di rallentamento;
+- d(n) la distanza percorsa nell'n-esimo giorno.
+
+La somma delle distanze è:
+
+  D = d(1) * (1 + 1/K + 1/K^2 + ... + 1/K^(N-1))
+
+Usando la formula della somma geometrica:
+
+              (1 - K^(-N))
+  D = d(1) * --------------
+              (1 - K^(-1))
+
+Ricaviamo quindi la distanza del primo giorno e otteniamo la formula chiusa:
+
+              (K - 1)*K^(N - n)
+  d(n) = D * -------------------, per K > 1
+                  (K^N - 1)
+
+Se la velocità viene moltiplicata ogni giorno per K (invece che 1/2), la distanza percorsa segue una progressione geometrica di ragione K.
+In questo caso la velocità aumenta ogni giorno, venendo moltiplicata per K.
+La distanza percorsa segue una progressione geometrica di ragione K.
+Indichiamo con:
+- D la distanza totale;
+- N il numero di giorni;
+- K il fattore di incremento;
+- d_n la distanza percorsa nell'n-esimo giorno.
+
+La somma delle distanze è:
+
+  D = d(1) * (1 + K + K^2 + ... + K^(N-1))
+
+Usando la formula della somma geometrica:
+
+              (K^N - 1)
+  D = d(1) * -----------
+               (K - 1)
+
+Ricavando d(1) e generalizzando all'n-esimo giorno otteniamo:
+
+                        K^(n - 1)
+  d(n) = D * (K - 1) * -----------, per K > 0 e K != 1.
+                        (K^N - 1)
+
+Per K = 1, invece, la distanza è costante: d(n) = D / N.
+
+Scriviamo una funzione che prende D, N e K e calcola le distanze percorse ogni giorno.
+La funzione restituisce una lista con le distanze percorse nei singoli giorni, considerando che la velocità viene moltiplicata per K ogni giorno.
+
+(define (distanze D N K)
+  (local (out den)
+    (setq out '())
+    (if (= K 1)
+        (dup (div D N) N)
+        (begin
+          (setq den (sub (pow K N) 1))
+          (for (i 0 (- N 1))
+            ; d(n) = D * (K - 1) * K^(n - 1) / (K^N - 1)
+            (push (div (mul D (sub K 1) (pow K i)) den) out -1))
+          ; La lista è ordinata cronologicamente, dal primo all'ultimo giorno.
+          out))))
+
+Proviamo:
+
+(distanze 700 7 0.5)
+;-> (352.755905511811 176.3779527559055 88.18897637795276 44.09448818897638
+;->  22.04724409448819 11.02362204724409 5.511811023622047)
+
+(distanze 700 7 2)
+;-> (5.511811023622047 11.02362204724409 22.04724409448819 44.09448818897638
+;->  88.18897637795276 176.3779527559055 352.755905511811)
+
 ============================================================================
 
